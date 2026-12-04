@@ -22,12 +22,12 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
       - name: Extract release notes
-        run: .github/scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > release-notes.md
+        run: .github/scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/release-notes.md"
       - uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
           version: "~> v2"
-          args: release --clean --release-notes=release-notes.md
+          args: release --clean --release-notes=${{ runner.temp }}/release-notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/attest-build-provenance@v4
