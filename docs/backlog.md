@@ -19,7 +19,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R9 | Public API | Stats JSON field names, tool `Options` structs, sentinels and the 15-method `gitx.Runner` are API (ADR 0002) | Renames/field changes are breaking; adding a Runner method forces all fakes/consumers to update |
 | R10 | Hooks | Pre-commit requires `golangci-lint` and runs the full test suite; `--no-verify` bypasses | Slower commits as the suite grows; CI is the real gate but is unverified (R1) |
 | R11 | Versioning | `make build` uses the tag at HEAD only, else `dev` | Builds after a tag report `dev` until the next tag; `VERSION=` override is not format-validated |
-| R12 | Distribution | **Resolved 2026-12-04:** GoReleaser config, release workflow and `git tools install/list/uninstall/update` | Snapshot build verified locally; the first tagged release is still unverified (R21) |
+| R12 | Distribution | **Resolved 2026-12-04:** GoReleaser config, release workflow and `git tools install/list/uninstall/update` | `v0.0.4` published; default installer path verified against the GitHub release |
 | R13 | Signing | macOS/Windows binaries are unsigned | Gatekeeper/SmartScreen warnings once releases exist (ADR 0009) |
 | R14 | Package managers | None in v1 (ADR 0011) | Users behind blocked-GitHub proxies have no channel; installer must honor proxy env vars |
 | R15 | `git purge` protections | Built-ins (`main`, `master`, `dev`, `develop`) cannot be unprotected; matching is case-insensitive | A merged branch literally named `dev` can never be purged; on Linux refs are case-sensitive but protection is not |
@@ -28,7 +28,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R18 | Performance | Purge deletes sequentially; stats parses the full log in memory | Fine for normal repositories; large histories/repos have no streaming/parallel path |
 | R19 | Test seam | Tool tests use real repositories; only `tools/purge` has a full fake `Runner` | Adding fake-runner unit tests to other tools requires a 15-method fake each time (F15) |
 | R20 | Internal helpers | `internal/pathutil` and `internal/gittest` have no dedicated tests | Gittest is exercised indirectly by every integration test; pathutil by tool tests |
-| R21 | Release | The release workflow has not run on a real tag; only a local GoReleaser snapshot was validated | Installer defaults to the hardcoded repo owner/name and asset naming; the first `v*` tag exercises download and publish end to end |
+| R21 | Release | **Resolved 2026-12-04:** release workflow green and `v0.0.4` published (run 47346148544) | Assets, checksums and default `git tools install --version v0.0.4` verified end to end |
 
 ## Future feature candidates
 
