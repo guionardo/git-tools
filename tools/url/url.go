@@ -6,13 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 	"strings"
 
 	"github.com/guionardo/git-tools/gitx"
+	"github.com/guionardo/git-tools/internal/pathutil"
 )
 
 // Sentinel errors returned by Resolve and Run.
@@ -59,7 +58,7 @@ func Run(ctx context.Context, opts Options) error {
 	if dir == "" {
 		dir = "."
 	}
-	expanded, err := expandHome(dir)
+	expanded, err := pathutil.ExpandHome(dir)
 	if err != nil {
 		return err
 	}
@@ -115,20 +114,6 @@ func remoteNames(remotes []gitx.Remote) string {
 		names[i] = remote.Name
 	}
 	return strings.Join(names, ", ")
-}
-
-func expandHome(path string) (string, error) {
-	if path != "~" && !strings.HasPrefix(path, "~/") {
-		return path, nil
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", fmt.Errorf("resolve home directory: %w", err)
-	}
-	if path == "~" {
-		return home, nil
-	}
-	return filepath.Join(home, strings.TrimPrefix(path, "~/")), nil
 }
 
 func defaultOpener() func(string) error {

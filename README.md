@@ -2,7 +2,7 @@
 
 Opinionated git tools in Go: importable packages plus `git <command>` binaries, following the [git-extras](https://github.com/tj/git-extras) invocation model.
 
-Early stage: the repository currently contains the `gitx` plumbing and the first tools, `git url` and `git stats`. Further tools are added one at a time after their use cases are agreed.
+Early stage: the repository currently contains the `gitx` plumbing and the first tools, `git url`, `git stats` and `git purge`. Further tools are added one at a time after their use cases are agreed.
 
 ## Documentation
 

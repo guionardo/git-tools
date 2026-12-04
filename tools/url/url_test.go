@@ -14,6 +14,7 @@ import (
 
 	"github.com/guionardo/git-tools/gitx"
 	"github.com/guionardo/git-tools/internal/gittest"
+	"github.com/guionardo/git-tools/internal/pathutil"
 )
 
 func testRepo(t *testing.T, remotes ...[2]string) string {
@@ -172,15 +173,15 @@ func TestExpandHome(t *testing.T) {
 	home, err := os.UserHomeDir()
 	require.NoError(t, err)
 
-	got, err := expandHome("~/projects")
+	got, err := pathutil.ExpandHome("~/projects")
 	require.NoError(t, err)
 	require.Equal(t, filepath.Join(home, "projects"), got)
 
-	got, err = expandHome("~")
+	got, err = pathutil.ExpandHome("~")
 	require.NoError(t, err)
 	require.Equal(t, home, got)
 
-	got, err = expandHome("relative/path")
+	got, err = pathutil.ExpandHome("relative/path")
 	require.NoError(t, err)
 	require.Equal(t, "relative/path", got)
 }

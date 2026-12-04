@@ -7,14 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"strconv"
-	"strings"
 	"text/tabwriter"
 	"time"
 
 	"github.com/guionardo/git-tools/gitx"
+	"github.com/guionardo/git-tools/internal/pathutil"
 )
 
 const dateLayout = "2006-01-02"
@@ -126,7 +124,7 @@ func Run(ctx context.Context, opts Options) error {
 	if dir == "" {
 		dir = "."
 	}
-	expanded, err := expandHome(dir)
+	expanded, err := pathutil.ExpandHome(dir)
 	if err != nil {
 		return err
 	}
@@ -234,18 +232,4 @@ func preferredRemote(remotes []gitx.Remote) (gitx.Remote, bool) {
 		}
 	}
 	return remotes[0], true
-}
-
-func expandHome(path string) (string, error) {
-	if path != "~" && !strings.HasPrefix(path, "~/") {
-		return path, nil
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", fmt.Errorf("resolve home directory: %w", err)
-	}
-	if path == "~" {
-		return home, nil
-	}
-	return filepath.Join(home, strings.TrimPrefix(path, "~/")), nil
 }
