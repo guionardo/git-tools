@@ -38,6 +38,7 @@ type Runner interface {
 	RefExists(ctx context.Context, ref string) (bool, error)
 	Root(ctx context.Context) (string, error)
 	GitPath(ctx context.Context, name string) (string, error)
+	Log(ctx context.Context, filter StatsFilter) ([]byte, error)
 }
 
 // Option configures the exec-based Runner.

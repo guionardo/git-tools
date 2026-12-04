@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func newRepo(t *testing.T) string {
+func newEmptyRepo(t *testing.T) string {
 	t.Helper()
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("git not available on PATH")
@@ -22,18 +22,29 @@ func newRepo(t *testing.T) string {
 	gitIn(t, dir, "init", "-q", "-b", "main")
 	gitIn(t, dir, "config", "user.email", "test@example.com")
 	gitIn(t, dir, "config", "user.name", "Test")
+	return dir
+}
+
+func newRepo(t *testing.T) string {
+	t.Helper()
+	dir := newEmptyRepo(t)
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "file.txt"), []byte("a\n"), 0o600))
 	gitIn(t, dir, "add", "file.txt")
 	gitIn(t, dir, "commit", "-q", "-m", "initial")
 	return dir
 }
 
-func gitIn(t *testing.T, dir string, args ...string) {
-	t.Helper()
+func gitCommand(dir string, env []string, args ...string) *exec.Cmd {
 	cmd := exec.Command("git", args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_SYSTEM="+os.DevNull)
-	if out, err := cmd.CombinedOutput(); err != nil {
+	cmd.Env = append(cmd.Env, env...)
+	return cmd
+}
+
+func gitIn(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	if out, err := gitCommand(dir, nil, args...).CombinedOutput(); err != nil {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
 	}
 }
