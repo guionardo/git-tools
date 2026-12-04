@@ -124,7 +124,7 @@ A "force" flag never bypasses protection or merge checks. If a tool cannot delet
 
 ## Dependency policy
 
-- Standard library first. The existing `git-purge-branches` implementation ships with zero module dependencies and is the baseline.
+- Standard library first. Runtime code has no module dependencies (the `git-purge-branches` baseline); `testify` is the only dependency and it is test-only (ADR 0013).
 - No CLI framework (`cobra`, `urfave/cli`), no color library, no config framework for the current command surface. `flag` plus a small dispatcher is enough; revisit only when the tree outgrows it.
 - A dependency is acceptable when reimplementing it would be large, security-sensitive, or unmaintainable. Say so in the PR/ADR.
 - Host-API tools (`pr`, `fork`, `browse`, …) use `net/http` with an injectable client. Credentials come from the environment/tooling, never from this library.
@@ -135,7 +135,7 @@ A "force" flag never bypasses protection or merge checks. If a tool cannot delet
 - Unit tests use table-driven stdlib `testing` with a fake `gitx.Runner`; no repository needed.
 - Integration tests create a real repository in `t.TempDir()`, run real `git`, and skip if `git` is unavailable or the environment forbids it.
 - Packages are tested through their public API, the same way a consumer uses them.
-- New code avoids `testify`; ported gs-dev tests may keep it until they are rewritten.
+- Assertions use `testify/require` (test-only dependency, ADR 0013). Mocking stays hand-written.
 - No test asserts against this checkout's own git metadata.
 
 ## Provenance

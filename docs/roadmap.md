@@ -4,9 +4,11 @@ Sequence, not calendar. Each phase ends with verifiable exit criteria. The full 
 
 ## Status
 
-Docs only. No tools yet.
+No user-facing tools yet.
 
-Phase 1 bootstrap exists locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, quality gates and a CI workflow; `gitx` is an empty package. CI is unverified until the branch is pushed. No release pipeline.
+Phase 1 bootstrap exists locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, quality gates and a CI workflow. CI is unverified until the branch is pushed. No release pipeline.
+
+Phase 2 started: `gitx.Runner` and its exec adapter are implemented and covered by fake-free integration tests in temp repositories. Remaining: repository discovery/config, remote URL normalization, commit statistics.
 
 `make check` is the gate: `golangci-lint fmt --diff` → `golangci-lint run` → `go test ./... -count=1`.
 

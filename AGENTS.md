@@ -4,8 +4,8 @@ Opinionated git tooling for developers: a reusable library plus CLI commands tha
 
 ## Current state
 
-- Phase 1 (bootstrap) done locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, CI matrix. Only `gitx/doc.go` exists; Phase 2 adds the Runner and the rest of the plumbing.
-- Keep `go.sum` committed if a dependency ever gets added; the target remains stdlib-only.
+- Phase 1 (bootstrap) done locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, CI matrix. Phase 2 in progress: `gitx` has the `Runner` interface and exec adapter; config/remotes, URL normalization and stats are still to come.
+- Runtime code is stdlib-only; `testify/require` is the single dependency and is test-only (ADR 0013). Keep `go.sum` committed.
 - Update this file once real tools and commands exist.
 
 ## Code being ported
@@ -32,8 +32,7 @@ Full inventory of commands, flags and reusable primitives: [`docs/catalog.md`](d
 
 ## Tests and tooling
 
-- Table-driven stdlib `testing` with fake `Runner`s; `t.TempDir()` for filesystem fixtures. git-purge tests use `slices.Equal`/plain asserts, not testify.
-- gs-dev tests may keep `testify/require` when ported; do not add testify to new tests.
+- Table-driven tests with fake `Runner`s; `t.TempDir()` for filesystem fixtures; assertions via `testify/require` (test-only dependency, ADR 0013). Mocking stays hand-written.
 - Tests that need a real repository must build a temp repo or skip in CI (gs-dev skips when a `GITHUB*` env var exists); never assert against this checkout's own git metadata.
 - Commit messages: Conventional Commits (`type(scope): subject`, e.g. `feat(gitx): add runner`), enforced by `.githooks/commit-msg`; `make hooks` also installs `.gitmessage` as the commit template. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
 - Before committing: `make fix` (modernize → lint autofix → format), then `make check` (format diff → lint → `go test ./... -count=1`). `make hooks` installs `.githooks/pre-commit`, which runs the same gate when staged files include Go code. Config lives in `.golangci.yaml` (gofmt + goimports, defect-focused linters, `modernize`).
