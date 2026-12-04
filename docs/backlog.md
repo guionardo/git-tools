@@ -8,7 +8,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 
 | ID | Area | Limitation | Impact / mitigation |
 |----|------|------------|---------------------|
-| R1 | CI | The GitHub workflow has never run: `main` and `v0.0.1` are local only | macOS/Windows jobs unverified; push before trusting the badge |
+| R1 | CI | **Resolved 2026-12-04:** workflow green on ubuntu, macOS and Windows (run 47343038199) | Actions run on Node 24; golangci-lint is installed once through the action cache; Windows checkout is LF via `.gitattributes` |
 | R2 | Git version | `GitPath` uses `rev-parse --path-format=absolute` (git ≥ 2.31); tests use `git init -b` (≥ 2.28) | Old git fails with a git error, not a friendly message; add a version check (F17) |
 | R3 | `git purge` | Deletion failures are classified from git's stderr text | New git wording degrades to `ErrDeleteFailed`; safe (never force-deletes), but the reason is less precise |
 | R4 | `git purge` | Preflight detects merge/rebase/cherry-pick/revert by marker files only | Bisect/sequencer states are not detected; purge could run mid-operation |
