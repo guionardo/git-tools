@@ -10,7 +10,7 @@ Opinionated git tooling for developers: a reusable library plus CLI commands tha
 
 ## Code being ported
 
-Full inventory of commands, flags and reusable primitives: [`docs/catalog.md`](docs/catalog.md). Sequence: [`docs/roadmap.md`](docs/roadmap.md). Design rationale: [`docs/architecture.md`](docs/architecture.md); decisions: [`docs/adr/`](docs/adr/README.md). Read the source before copying; rewrite import paths to `github.com/guionardo/git-tools/...`.
+Full inventory of commands, flags and reusable primitives: [`docs/catalog.md`](docs/catalog.md). Sequence: [`docs/roadmap.md`](docs/roadmap.md). Design rationale: [`docs/architecture.md`](docs/architecture.md); decisions: [`docs/adr/`](docs/adr/README.md); deferred work and risks: [`docs/backlog.md`](docs/backlog.md). Read the source before copying; rewrite import paths to `github.com/guionardo/git-tools/...`.
 
 - **git-purge-branches** — the code lives on local branch `gsd/phase-01-safe-bulk-purge-core-mvp` in `~/dev/git-purge-branches`. Only `main` is pushed to origin and it is empty, so `git clone -b <branch>` from GitHub fails; read the local clone.
   - Shape: `main.go` (version via `-X main.version`, exit codes), `cmd/root.go` (`Execute(version)` + stdlib `flag` dispatcher), `internal/{preflight,branch,plan,protect,execute,report}`, `internal/git` (`Runner` seam).

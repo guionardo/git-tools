@@ -1,6 +1,6 @@
 # Roadmap
 
-Sequence, not calendar. Each phase ends with verifiable exit criteria. The full tool inventory lives in [`catalog.md`](catalog.md); decisions live in [`adr/`](adr/README.md).
+Sequence, not calendar. Each phase ends with verifiable exit criteria. The full tool inventory lives in [`catalog.md`](catalog.md); decisions live in [`adr/`](adr/README.md); deferred items and risks live in [`backlog.md`](backlog.md).
 
 ## Status
 

@@ -1,0 +1,97 @@
+# Risks and backlog
+
+Living register of what was deliberately deferred, what is fragile, and what could be built next. When an item is picked up it graduates: risks become fix tasks, feature candidates become a `docs/tools/<tool>.md` use case (roadmap Phase 3 gate) or an ADR.
+
+Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
+
+## Known risks and limitations
+
+| ID | Area | Limitation | Impact / mitigation |
+|----|------|------------|---------------------|
+| R1 | CI | The GitHub workflow has never run: `main` and `v0.0.1` are local only | macOS/Windows jobs unverified; push before trusting the badge |
+| R2 | Git version | `GitPath` uses `rev-parse --path-format=absolute` (git ≥ 2.31); tests use `git init -b` (≥ 2.28) | Old git fails with a git error, not a friendly message; add a version check (F17) |
+| R3 | `git purge` | Deletion failures are classified from git's stderr text | New git wording degrades to `ErrDeleteFailed`; safe (never force-deletes), but the reason is less precise |
+| R4 | `git purge` | Preflight detects merge/rebase/cherry-pick/revert by marker files only | Bisect/sequencer states are not detected; purge could run mid-operation |
+| R5 | Config parser | Only `[remote]` `url`/`fetch`; ignores `pushurl`, includes, repeated URLs (last wins), quoted values | Exotic configs may resolve the wrong remote; acceptable for standard clones |
+| R6 | URL normalization | `ssh://…dev.azure.com` is not rewritten to the web URL (shortcut comment in `gitx/url.go`); http is rejected | Rare form returns a wrong/unsupported URL; explicit parser when a user hits it |
+| R7 | `--open` | Real launchers (`open`, `xdg-open`, `rundll32`) are never exercised in tests | Missing launcher surfaces as an error after the URL is printed; headless Linux needs `xdg-open` |
+| R8 | Stats semantics | Merge commits contribute their merge diff; git approxidate ignores far-future dates (tests use 2030) | Churn can look inflated; range filters with extreme dates behave oddly — both are git behavior |
+| R9 | Public API | Stats JSON field names, tool `Options` structs, sentinels and the 15-method `gitx.Runner` are API (ADR 0002) | Renames/field changes are breaking; adding a Runner method forces all fakes/consumers to update |
+| R10 | Hooks | Pre-commit requires `golangci-lint` and runs the full test suite; `--no-verify` bypasses | Slower commits as the suite grows; CI is the real gate but is unverified (R1) |
+| R11 | Versioning | `make build` uses the tag at HEAD only, else `dev` | Builds after a tag report `dev` until the next tag; `VERSION=` override is not format-validated |
+| R12 | Distribution | No `.goreleaser.yaml`, no `git tools install`, no binaries published | Users must build from source; no PATH setup; no upgrades |
+| R13 | Signing | macOS/Windows binaries are unsigned | Gatekeeper/SmartScreen warnings once releases exist (ADR 0009) |
+| R14 | Package managers | None in v1 (ADR 0011) | Users behind blocked-GitHub proxies have no channel; installer must honor proxy env vars |
+| R15 | `git purge` protections | Built-ins (`main`, `master`, `dev`, `develop`) cannot be unprotected; matching is case-insensitive | A merged branch literally named `dev` can never be purged; on Linux refs are case-sensitive but protection is not |
+| R16 | `git purge` output | Human-only plan/report, no JSON | CI callers must parse text or use exit codes; add JSON later (F8) |
+| R17 | Stats identity | Per-author aggregation is keyed by email | Same email with different names merges rows; the display name comes from the first commit seen |
+| R18 | Performance | Purge deletes sequentially; stats parses the full log in memory | Fine for normal repositories; large histories/repos have no streaming/parallel path |
+| R19 | Test seam | Tool tests use real repositories; only `tools/purge` has a full fake `Runner` | Adding fake-runner unit tests to other tools requires a 15-method fake each time (F15) |
+| R20 | Internal helpers | `internal/pathutil` and `internal/gittest` have no dedicated tests | Gittest is exercised indirectly by every integration test; pathutil by tool tests |
+
+## Future feature candidates
+
+### Finish the purge source roadmap
+
+| ID | Candidate | Notes |
+|----|-----------|-------|
+| F1 | Single named-branch deletion | Source phase 2; reuse preflight + protection; `git purge --branch <name>` or subcommand |
+| F2 | Squash/rebase merge detection | Source phase 2; opt-in flag accepting detection effort/cost |
+| F3 | Remote prune + gone detection | Source phase 3; needs `fetch --prune`, tracking-ref comparison, network awareness |
+
+### Stats
+
+| ID | Candidate | Notes |
+|----|-----------|-------|
+| F4 | Per-file effort | git-extras `effort`: commits per file and active days; needs a per-file parser |
+| F5 | Time series and CSV | Weekly/monthly buckets, `--csv`; JSON already exists |
+| F6 | Changelog/release helpers | git-extras `changelog`, `release`; release tags and commit grouping |
+
+### URL and browsing
+
+| ID | Candidate | Notes |
+|----|-----------|-------|
+| F7 | Open branch/file/commit pages | Path suffixes after the repo URL; flag-driven |
+| F8 | `browse-ci` | Open the repository's CI page (host-specific URLs) |
+| F9 | Multiple URLs / `pushurl` | Config parser support and a `--which` selector |
+| F10 | Clipboard/Markdown output | `--copy`, `--markdown`; no JSON needed for this tool |
+
+### Host APIs
+
+| ID | Candidate | Notes |
+|----|-----------|-------|
+| F11 | PR/MR checkout and creation | git-extras `pr`, `mr`, `pull-request`; `net/http` with injectable client, credentials from environment |
+| F12 | Fork | GitHub/GitLab fork + clone; host-specific API |
+
+### Platform and packaging
+
+| ID | Candidate | Notes |
+|----|-----------|-------|
+| F13 | `git tools install` + `list` | ADR 0010; checksummed downloads, `--from`, `--dir`, `--dry-run`, PATH guidance |
+| F14 | Uninstall/update | Pairs with F13; Windows self-update via rename-to-`.old` |
+| F15 | GoReleaser pipeline | ADR 0009; per-command builds, tar.gz/zip, checksums, tag-triggered workflow |
+| F16 | Signing/notarization | macOS codesign + notarize, Windows signing; removes R13 |
+| F17 | Minimum git version check | `gitx.NewRunner` verifies git ≥ 2.31 and returns an actionable error (R2) |
+| F18 | Multicall binary | One `git-tools` dispatching on `os.Args[0]`; deferred (architecture open question) |
+| F19 | Package managers | Only when ADR 0011 revisit triggers fire (brew tap, scoop, winget, choco, AUR/Nix, nfpm) |
+
+### Shared plumbing and quality
+
+| ID | Candidate | Notes |
+|----|-----------|-------|
+| F20 | `gitx.Repository` abstraction | Higher-level type over the runner (architecture open question) |
+| F21 | Shared fake `Runner` | Test helper to cut the 15-method boilerplate (R19) |
+| F22 | Config parser completeness | Includes, `pushurl`, repeated URLs, quoted values (R5) |
+| F23 | `git purge --json` | Machine-readable plan/report for CI (R16) |
+| F24 | Case-sensitive protection option | For Linux users who want `DEV` treated separately (R15) |
+| F25 | Broader tool backlog | Catalog Phase 6 groups: cheap (`delete-gone-branches`, `show-merged-branches`, `brv`, `root`, `info`, `count`, `authors`, `sync`), moderate (`merge-into`, `squash`, `rename-branch`, `coauthor`, `wip`), host APIs, external-tool rewrites |
+
+## Open decisions
+
+- **D1**: Introduce `gitx.Repository` or keep the runner primitive-only?
+- **D2**: One binary per tool or a multicall dispatcher?
+- **D3**: Keep git-extras command names verbatim or prefer shorter names for the implemented subset?
+- **D4**: Version the stats JSON schema (or freeze it under SemVer of the module)?
+- **D5**: Should built-in protections be overridable (e.g. `--no-protect-defaults`)?
+- **D6**: Installer upgrade semantics for the running `git-tools` binary on Windows.
+- **D7**: Dependency policy if a future tool needs a non-stdlib runtime parser (keep stdlib-only unless justified by ADR).
