@@ -18,3 +18,4 @@ Architecture Decision Records for `git-tools`. One decision per file, numbered, 
 | [0012](0012-quality-gates.md) | Format, lint, modernize and test gates before commit and in CI | Accepted |
 | [0013](0013-testify-assertions.md) | `testify/require` for test assertions (test-only dependency) | Accepted |
 | [0014](0014-public-api-stability.md) | Public API scope, pre-1.0 breaking-change rules and deprecation | Accepted |
+| [0015](0015-signing-and-provenance.md) | Build provenance, macOS ad-hoc signing, SignPath for Windows | Accepted |

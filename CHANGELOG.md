@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-04
+
+### Added
+
+- `git purge --json`: emits the plan on `--dry-run` or the execution report with `--yes`, for CI consumers.
+- `git stats --no-merges` excludes merge commits from totals and per-author rows.
+- Release archives and checksums carry GitHub build provenance attestations; macOS binaries are full ad-hoc signed.
+
 ### Changed
 
 - GitHub releases publish the matching `CHANGELOG.md` section as the release description.
@@ -24,8 +32,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `git tools` command group: `install`, `update`, `uninstall` and `list`, with checksum-verified downloads, `--from` offline installs, `--dir` and `--dry-run`.
 - Release pipeline: GoReleaser builds one archive per OS/arch containing every `git-*` binary, with checksums, published from `v*` tags.
-- `git purge --json`: emits the plan on `--dry-run` or the execution report with `--yes`, for CI consumers.
-- `git stats --no-merges` excludes merge commits from totals and per-author rows.
 
 ## [0.0.3] - 2026-12-04
 
@@ -64,7 +70,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Quality gates: Makefile targets, golangci-lint configuration, pre-commit and commit-msg hooks, CI matrix on Linux, macOS and Windows.
 - `testify/require` adopted for test assertions (test-only dependency).
 
-[Unreleased]: https://github.com/guionardo/git-tools/compare/v0.0.4...HEAD
+[Unreleased]: https://github.com/guionardo/git-tools/compare/v0.0.5...HEAD
+[0.0.5]: https://github.com/guionardo/git-tools/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/guionardo/git-tools/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/guionardo/git-tools/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/guionardo/git-tools/compare/v0.0.1...v0.0.2

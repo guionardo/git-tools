@@ -33,3 +33,11 @@ git tools install
 ```
 
 `git tools install` downloads the release archive for your OS/arch, verifies its checksum and installs `git-url`, `git-stats`, `git-purge` and `git-tools` into a per-user bin directory. Use `--dry-run`, `--from` or `--dir` as needed, then `git tools list`, `git tools update` or `git tools uninstall`. Releases ship macOS, Linux and Windows binaries for amd64 and arm64 (ADR 0009–0011).
+
+### Verify a release
+
+```sh
+gh attestation verify <archive-or-checksums> --repo guionardo/git-tools
+```
+
+macOS binaries are full ad-hoc signed (no Apple Developer ID). Windows Authenticode signing via SignPath Foundation is pending.

@@ -12,6 +12,9 @@ builds:
     flags: [-trimpath]
     ldflags:
       - -s -w -X main.version=v{{ .Version }}
+    hooks:
+      post:
+        - ./.github/scripts/macos-adhoc-sign.sh {{ .Target }} "{{ .Path }}"
   - id: git-stats
     main: ./cmd/git-stats
     binary: git-stats
@@ -21,6 +24,9 @@ builds:
     flags: [-trimpath]
     ldflags:
       - -s -w -X main.version=v{{ .Version }}
+    hooks:
+      post:
+        - ./.github/scripts/macos-adhoc-sign.sh {{ .Target }} "{{ .Path }}"
   - id: git-purge
     main: ./cmd/git-purge
     binary: git-purge
@@ -30,6 +36,9 @@ builds:
     flags: [-trimpath]
     ldflags:
       - -s -w -X main.version=v{{ .Version }}
+    hooks:
+      post:
+        - ./.github/scripts/macos-adhoc-sign.sh {{ .Target }} "{{ .Path }}"
   - id: git-tools
     main: ./cmd/git-tools
     binary: git-tools
@@ -39,6 +48,9 @@ builds:
     flags: [-trimpath]
     ldflags:
       - -s -w -X main.version=v{{ .Version }}
+    hooks:
+      post:
+        - ./.github/scripts/macos-adhoc-sign.sh {{ .Target }} "{{ .Path }}"
 
 archives:
   - id: git-tools

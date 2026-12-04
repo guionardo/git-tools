@@ -30,4 +30,4 @@ Verification after install: `git <command> --version` works from a new shell, an
 - Cross-compilation must stay cgo-free; a feature that requires cgo cannot ship.
 - Every release must build all platform/arch pairs or the install story breaks on one of them.
 - PATH is the integration point: the project never installs into Git's own `libexec/git-core`, which would be overwritten by Git upgrades.
-- macOS/Windows code signing and notarization are out of scope for v1; unsigned binaries downloaded through a browser may trigger Gatekeeper/SmartScreen warnings, which the docs must mention.
+- Signing: full ad-hoc macOS signing and release provenance are in scope (ADR 0015); Developer ID/notarization and Windows Authenticode (SignPath, pending) remain follow-ups.

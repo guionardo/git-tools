@@ -20,7 +20,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R10 | Hooks | **Accepted 2026-12-04:** the full suite runs in ~3-4s locally; CI is verified and remains authoritative; `--no-verify` exists for emergencies | Revisit if `go test ./...` exceeds ~30s on a typical machine |
 | R11 | Versioning | **Resolved 2026-12-04:** `VERSION` is validated (`dev` or `vX.Y.Z[-suffix]`) and `make version` prints it | Builds between tags intentionally report `dev`; releases inject the tag |
 | R12 | Distribution | **Resolved 2026-12-04:** GoReleaser config, release workflow and `git tools install/list/uninstall/update` | `v0.0.4` published; default installer path verified against the GitHub release |
-| R13 | Signing | macOS/Windows binaries are unsigned | Gatekeeper/SmartScreen warnings once releases exist (ADR 0009) |
+| R13 | Signing | **Partially mitigated 2026-12-04:** releases carry Sigstore provenance and darwin binaries are full ad-hoc signed (ADR 0015) | Windows Authenticode pending SignPath approval (F26); macOS notarization needs the $99 Apple program |
 | R14 | Package managers | None in v1 (ADR 0011) | Users behind blocked-GitHub proxies have no channel; installer must honor proxy env vars |
 | R15 | `git purge` protections | Built-ins (`main`, `master`, `dev`, `develop`) cannot be unprotected; matching is case-insensitive | A merged branch literally named `dev` can never be purged; on Linux refs are case-sensitive but protection is not |
 | R16 | `git purge` output | **Resolved 2026-12-04:** `git purge --json` emits the plan or report | `--json` requires `--yes` unless `--dry-run` |
@@ -85,6 +85,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | F23 | `git purge --json` | **Done 2026-12-04:** plan on dry-run, report with `--yes`; slices never `null` |
 | F24 | Case-sensitive protection option | For Linux users who want `DEV` treated separately (R15) |
 | F25 | Broader tool backlog | Catalog Phase 6 groups: cheap (`delete-gone-branches`, `show-merged-branches`, `brv`, `root`, `info`, `count`, `authors`, `sync`), moderate (`merge-into`, `squash`, `rename-branch`, `coauthor`, `wip`), host APIs, external-tool rewrites |
+| F26 | SignPath Foundation application | Apply for free Windows Authenticode; requires OSS eligibility and manual release approval (R13) |
 
 ## Open decisions
 
