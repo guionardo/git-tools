@@ -4,7 +4,7 @@ Opinionated git tooling for developers: a reusable library plus CLI commands tha
 
 ## Current state
 
-- Phase 1 (bootstrap) done locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, CI matrix. Phase 2 in progress: `gitx` has the `Runner` interface and exec adapter; config/remotes, URL normalization and stats are still to come.
+- Phase 1 (bootstrap) done locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, CI matrix. Phase 2 in progress: `gitx` has the Runner, repository discovery, config/remotes parsing and remote URL normalization; commit statistics remain.
 - Runtime code is stdlib-only; `testify/require` is the single dependency and is test-only (ADR 0013). Keep `go.sum` committed.
 - Update this file once real tools and commands exist.
 

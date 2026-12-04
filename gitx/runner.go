@@ -36,6 +36,8 @@ type Runner interface {
 	IsMergeInProgress(ctx context.Context) (bool, error)
 	ResolveRef(ctx context.Context, ref string) (string, error)
 	RefExists(ctx context.Context, ref string) (bool, error)
+	Root(ctx context.Context) (string, error)
+	GitPath(ctx context.Context, name string) (string, error)
 }
 
 // Option configures the exec-based Runner.

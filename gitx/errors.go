@@ -10,4 +10,5 @@ var (
 	ErrLocked       = errors.New("branch lock contention")
 	ErrDeleteFailed = errors.New("branch deletion failed")
 	ErrResolve      = errors.New("resolve ref failed")
+	ErrNoRemotes    = errors.New("no remotes in this repository")
 )

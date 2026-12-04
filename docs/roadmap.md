@@ -8,7 +8,7 @@ No user-facing tools yet.
 
 Phase 1 bootstrap exists locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, quality gates and a CI workflow. CI is unverified until the branch is pushed. No release pipeline.
 
-Phase 2 started: `gitx.Runner` and its exec adapter are implemented and covered by fake-free integration tests in temp repositories. Remaining: repository discovery/config, remote URL normalization, commit statistics.
+Phase 2 in progress: the `gitx` runner, repository discovery (`Root`, `GitPath`), `.git/config` parsing/remote enumeration, and remote URL normalization are implemented and tested. Remaining: commit statistics (`git log --shortstat`).
 
 `make check` is the gate: `golangci-lint fmt --diff` → `golangci-lint run` → `go test ./... -count=1`.
 
