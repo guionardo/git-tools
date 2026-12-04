@@ -23,6 +23,7 @@ git stats [flags]
       --until <date>       include commits on/before this date or timestamp
       --author <pattern>   repeatable author filter (git --author syntax)
       --branch <ref>       history to read (default: current branch)
+      --no-merges          exclude merge commits
       --json               emit JSON instead of the human table
   -h, --help               usage
       --version            build version
@@ -115,8 +116,9 @@ type Options struct {
     Since   time.Time
     Until   time.Time
     Authors []string
-    Branch  string
-    JSON    bool
+    Branch   string
+    NoMerges bool
+    JSON     bool
     Runner  gitx.Runner
     Out     io.Writer
 }
@@ -135,7 +137,7 @@ func Run(ctx context.Context, opts Options) error
 - **Detached HEAD:** branch is shown as `(detached)`; stats still read HEAD.
 - **No commits in range:** exit `0`, zeroed report, explicit message in human mode.
 - **Bare repository:** works; `CurrentBranch` may be empty.
-- **Merge commits:** counted like any commit; shortstat reflects the merge diff, matching `git log --shortstat`.
+- **Merge commits:** counted like any commit by default, and the shortstat reflects the merge diff; `--no-merges` excludes them from totals and per-author rows.
 - **Author matching:** passed through to `git --author`, so regex/`--author=Name <email>` semantics are git's.
 - **Windows:** same flags; `~` expansion uses `os.UserHomeDir`.
 
@@ -149,5 +151,5 @@ func Run(ctx context.Context, opts Options) error
 ## Test plan
 
 - Unit: date flag parsing (date-only, RFC3339, invalid), report formatting (human header/table, empty range), JSON encoding.
-- Integration (temp repositories): totals and per-author aggregation over known commits; `--since`/`--until` boundaries; repeatable `--author`; `--branch`; detached HEAD; bare repo; no commits in range.
+- Integration (temp repositories): totals and per-author aggregation over known commits; `--since`/`--until` boundaries; repeatable `--author`; `--branch`; `--no-merges`; detached HEAD; bare repo; no commits in range.
 - CLI: `--json` output decodes to the expected struct, help/version, invalid date and non-repository exit codes.

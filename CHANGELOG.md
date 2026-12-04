@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `git tools` command group: `install`, `update`, `uninstall` and `list`, with checksum-verified downloads, `--from` offline installs, `--dir` and `--dry-run`.
 - Release pipeline: GoReleaser builds one archive per OS/arch containing every `git-*` binary, with checksums, published from `v*` tags.
 - `git purge --json`: emits the plan on `--dry-run` or the execution report with `--yes`, for CI consumers.
+- `git stats --no-merges` excludes merge commits from totals and per-author rows.
 
 ## [0.0.3] - 2026-12-04
 

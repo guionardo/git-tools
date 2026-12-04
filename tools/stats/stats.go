@@ -45,14 +45,15 @@ type Report struct {
 
 // Options configures Run.
 type Options struct {
-	Dir     string
-	Since   time.Time
-	Until   time.Time
-	Authors []string
-	Branch  string
-	JSON    bool
-	Runner  gitx.Runner
-	Out     io.Writer
+	Dir      string
+	Since    time.Time
+	Until    time.Time
+	Authors  []string
+	Branch   string
+	NoMerges bool
+	JSON     bool
+	Runner   gitx.Runner
+	Out      io.Writer
 }
 
 // ParseTime accepts YYYY-MM-DD or RFC3339. Date-only values use the local time
@@ -135,10 +136,11 @@ func Run(ctx context.Context, opts Options) error {
 		}
 	}
 	report, err := Collect(ctx, r, gitx.StatsFilter{
-		Since:   opts.Since,
-		Until:   opts.Until,
-		Authors: opts.Authors,
-		Branch:  opts.Branch,
+		Since:    opts.Since,
+		Until:    opts.Until,
+		Authors:  opts.Authors,
+		Branch:   opts.Branch,
+		NoMerges: opts.NoMerges,
 	})
 	if err != nil {
 		return err

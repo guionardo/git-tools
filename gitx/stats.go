@@ -25,10 +25,11 @@ type Commit struct {
 
 // StatsFilter narrows ReadStats results. Zero time values mean unbounded.
 type StatsFilter struct {
-	Since   time.Time
-	Until   time.Time
-	Authors []string
-	Branch  string
+	Since    time.Time
+	Until    time.Time
+	Authors  []string
+	Branch   string
+	NoMerges bool
 }
 
 var shortStatRe = regexp.MustCompile(`(\d+) files? changed(?:, (\d+) insertions?\(\+\))?(?:, (\d+) deletions?\(-\))?`)
@@ -37,6 +38,9 @@ var shortStatRe = regexp.MustCompile(`(\d+) files? changed(?:, (\d+) insertions?
 // format that ParseStats understands.
 func (r *execRunner) Log(ctx context.Context, filter StatsFilter) ([]byte, error) {
 	args := []string{"log", "--shortstat", "--reverse", "--format=%x1e%H%x1f%an%x1f%ae%x1f%aI"}
+	if filter.NoMerges {
+		args = append(args, "--no-merges")
+	}
 	if !filter.Since.IsZero() {
 		args = append(args, "--since="+filter.Since.Format(time.RFC3339))
 	}

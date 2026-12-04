@@ -106,3 +106,15 @@ func TestRunHelp(t *testing.T) {
 	require.Zero(t, code)
 	require.True(t, strings.Contains(stderr.String(), "Usage: git stats"))
 }
+
+func TestRunNoMergesFlag(t *testing.T) {
+	dir := testRepo(t)
+	var stdout, stderr bytes.Buffer
+
+	code := run([]string{"-d", dir, "--no-merges", "--json"}, &stdout, &stderr)
+
+	require.Zero(t, code, stderr.String())
+	var report stats.Report
+	require.NoError(t, json.Unmarshal(stdout.Bytes(), &report))
+	require.Equal(t, 1, report.Commits)
+}

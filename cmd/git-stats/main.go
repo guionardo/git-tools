@@ -29,9 +29,9 @@ func (s *stringList) Set(value string) error {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	var (
-		dir, since, until, branch string
-		authors                   stringList
-		asJSON, showVersion       bool
+		dir, since, until, branch     string
+		authors                       stringList
+		asJSON, noMerges, showVersion bool
 	)
 	fs := flag.NewFlagSet("git stats", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -42,6 +42,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&authors, "author", "author filter (repeatable, git --author syntax)")
 	fs.StringVar(&branch, "branch", "", "history to read (default: current branch)")
 	fs.BoolVar(&asJSON, "json", false, "emit JSON instead of the human table")
+	fs.BoolVar(&noMerges, "no-merges", false, "exclude merge commits")
 	fs.BoolVar(&showVersion, "version", false, "print build version and exit")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintln(stderr, "Usage: git stats [flags]")
@@ -64,11 +65,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	opts := stats.Options{
-		Dir:     dir,
-		Branch:  branch,
-		Authors: authors,
-		JSON:    asJSON,
-		Out:     stdout,
+		Dir:      dir,
+		Branch:   branch,
+		Authors:  authors,
+		NoMerges: noMerges,
+		JSON:     asJSON,
+		Out:      stdout,
 	}
 	if since != "" {
 		parsed, err := stats.ParseTime(since, false)

@@ -155,3 +155,25 @@ func TestRunUsesExplicitBranch(t *testing.T) {
 	require.NoError(t, json.Unmarshal(out.Bytes(), &report))
 	require.Equal(t, "feature", report.Branch)
 }
+
+func TestCollectNoMerges(t *testing.T) {
+	dir := testRepo(t)
+	gitIn(t, dir, "checkout", "-q", "-b", "feature")
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "feature.txt"), []byte("feature\n"), 0o600))
+	gitIn(t, dir, "add", "feature.txt")
+	gitIn(t, dir, "commit", "-q", "-m", "feature")
+	gitIn(t, dir, "checkout", "-q", "main")
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "main.txt"), []byte("main\n"), 0o600))
+	gitIn(t, dir, "add", "main.txt")
+	gitIn(t, dir, "commit", "-q", "-m", "main work")
+	gitIn(t, dir, "merge", "--no-ff", "-q", "-m", "merge feature", "feature")
+
+	r := runnerFor(t, dir)
+	all, err := Collect(context.Background(), r, gitx.StatsFilter{})
+	require.NoError(t, err)
+	require.Equal(t, 5, all.Commits)
+
+	withoutMerges, err := Collect(context.Background(), r, gitx.StatsFilter{NoMerges: true})
+	require.NoError(t, err)
+	require.Equal(t, 4, withoutMerges.Commits)
+}

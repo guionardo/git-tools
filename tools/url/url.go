@@ -117,13 +117,18 @@ func remoteNames(remotes []gitx.Remote) string {
 }
 
 func defaultOpener() func(string) error {
-	switch runtime.GOOS {
+	name, args := launcher(runtime.GOOS)
+	return commandOpener(name, args...)
+}
+
+func launcher(goos string) (string, []string) {
+	switch goos {
 	case "darwin":
-		return commandOpener("open")
+		return "open", nil
 	case "windows":
-		return commandOpener("rundll32", "url.dll,FileProtocolHandler")
+		return "rundll32", []string{"url.dll,FileProtocolHandler"}
 	default:
-		return commandOpener("xdg-open")
+		return "xdg-open", nil
 	}
 }
 

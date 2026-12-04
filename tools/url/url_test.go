@@ -7,8 +7,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -203,4 +205,51 @@ func TestExpandHomeUsedByRun(t *testing.T) {
 	err = Run(context.Background(), Options{Dir: "~/" + filepath.ToSlash(rel), Out: &out})
 	require.NoError(t, err)
 	require.Equal(t, "https://github.com/guionardo/git-tools\n", out.String())
+}
+
+func TestLauncherPerOS(t *testing.T) {
+	name, args := launcher("darwin")
+	require.Equal(t, "open", name)
+	require.Empty(t, args)
+
+	name, args = launcher("windows")
+	require.Equal(t, "rundll32", name)
+	require.Equal(t, []string{"url.dll,FileProtocolHandler"}, args)
+
+	name, args = launcher("linux")
+	require.Equal(t, "xdg-open", name)
+	require.Empty(t, args)
+}
+
+func TestCommandOpenerPassesURL(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell shim is not portable to Windows")
+	}
+	dir := t.TempDir()
+	record := filepath.Join(dir, "record")
+	shim := filepath.Join(dir, "fake-open")
+	require.NoError(t, os.WriteFile(shim, []byte("#!/bin/sh\nprintf '%s' \"$1\" > "+record+"\n"), 0o700))
+	t.Setenv("PATH", dir)
+
+	require.NoError(t, commandOpener("fake-open")("https://example.com/x"))
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		recorded, err := os.ReadFile(record)
+		if err == nil {
+			require.Equal(t, "https://example.com/x", string(recorded))
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("opener did not record the URL: %v", err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestCommandOpenerReportsMissingCommand(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	err := commandOpener("definitely-not-installed")("https://example.com")
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "definitely-not-installed")
 }
