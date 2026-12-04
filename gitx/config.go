@@ -7,14 +7,17 @@ import (
 	"io"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 )
 
 // Remote is a single [remote "name"] entry from .git/config.
 type Remote struct {
-	Name  string
-	URL   string
-	Fetch string
+	Name    string
+	URL     string
+	URLs    []string
+	PushURL string
+	Fetch   string
 }
 
 // Config is the subset of .git/config that git-tools consumes.
@@ -28,24 +31,25 @@ type Config struct {
 func ParseConfig(r io.Reader) (*Config, error) {
 	scanner := bufio.NewScanner(r)
 	var (
-		remotes []Remote
+		order   []string
+		byName  = make(map[string]*Remote)
 		current *Remote
 	)
-	flush := func() {
-		if current != nil && current.URL != "" {
-			remotes = append(remotes, *current)
-		}
-		current = nil
-	}
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, ";") {
 			continue
 		}
 		if strings.HasPrefix(line, "[") {
-			flush()
+			current = nil
 			if name, ok := remoteSectionName(line); ok {
-				current = &Remote{Name: name}
+				remote, exists := byName[name]
+				if !exists {
+					remote = &Remote{Name: name}
+					byName[name] = remote
+					order = append(order, name)
+				}
+				current = remote
 			}
 			continue
 		}
@@ -56,17 +60,28 @@ func ParseConfig(r io.Reader) (*Config, error) {
 		if !ok {
 			continue
 		}
+		value = unquote(strings.TrimSpace(value))
 		switch strings.TrimSpace(key) {
 		case "url":
-			current.URL = strings.TrimSpace(value)
+			current.URLs = append(current.URLs, value)
+		case "pushurl":
+			current.PushURL = value
 		case "fetch":
-			current.Fetch = strings.TrimSpace(value)
+			current.Fetch = value
 		}
 	}
 	if err := scanner.Err(); err != nil {
 		return nil, fmt.Errorf("read git config: %w", err)
 	}
-	flush()
+	remotes := make([]Remote, 0, len(order))
+	for _, name := range order {
+		remote := byName[name]
+		if len(remote.URLs) == 0 {
+			continue
+		}
+		remote.URL = remote.URLs[0]
+		remotes = append(remotes, *remote)
+	}
 	if len(remotes) == 0 {
 		return nil, ErrNoRemotes
 	}
@@ -74,6 +89,15 @@ func ParseConfig(r io.Reader) (*Config, error) {
 		Remotes:        remotes,
 		RepositoryName: repositoryNameFromURL(remotes[0].URL),
 	}, nil
+}
+
+func unquote(value string) string {
+	if len(value) >= 2 && value[0] == '"' && value[len(value)-1] == '"' {
+		if unquoted, err := strconv.Unquote(value); err == nil {
+			return unquoted
+		}
+	}
+	return value
 }
 
 // LoadConfigFile parses the config file at filename.

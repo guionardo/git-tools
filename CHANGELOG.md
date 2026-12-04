@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `git purge` refuses to run during bisect and multi-commit sequencer states, in addition to merges, rebases, cherry-picks and reverts.
 - Deletion errors reported as `cannot lock ref` are classified as `ErrLocked`.
+- Remote URL normalization accepts `ssh://…dev.azure.com`, `http://` remotes and scp-like URLs without a user.
+- `.git/config` parsing keeps every remote URL, exposes `pushurl`, unquotes values and merges repeated `[remote]` sections.
 
 ## [0.0.4] - 2026-12-04
 

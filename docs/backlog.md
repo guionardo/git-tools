@@ -12,8 +12,8 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R2 | Git version | **Resolved 2026-12-04:** `gitx.NewRunner` rejects git older than 2.31 with `ErrGitTooOld` | The floor comes from `--path-format=absolute`; covered by shimmed old/new git versions on Unix |
 | R3 | `git purge` | **Mitigated 2026-12-04:** stderr classification covers not-merged, checked-out, used-by-worktree, `.lock`, unable-to-create and `cannot lock ref` | Unknown future wordings degrade to `ErrDeleteFailed`; still safe because there is no force path |
 | R4 | `git purge` | **Resolved 2026-12-04:** marker detection now includes `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `BISECT_LOG`, `rebase-merge`, `rebase-apply` and `sequencer` | Covered by integration/unit tests; other exotic git states remain undetected |
-| R5 | Config parser | Only `[remote]` `url`/`fetch`; ignores `pushurl`, includes, repeated URLs (last wins), quoted values | Exotic configs may resolve the wrong remote; acceptable for standard clones |
-| R6 | URL normalization | `ssh://…dev.azure.com` is not rewritten to the web URL (shortcut comment in `gitx/url.go`); http is rejected | Rare form returns a wrong/unsupported URL; explicit parser when a user hits it |
+| R5 | Config parser | **Mitigated 2026-12-04:** keeps every `url`, exposes `pushurl`, unquotes values and merges repeated `[remote]` sections | `include`/`includeIf` are still not resolved by `ParseConfig`; `LoadConfig` reads the main config file only (F22) |
+| R6 | URL normalization | **Resolved 2026-12-04:** handles `ssh://…dev.azure.com`, `http://` remotes and scp-like URLs without a user | Covered by table tests alongside the existing HTTPS/SSH/Azure cases |
 | R7 | `--open` | Real launchers (`open`, `xdg-open`, `rundll32`) are never exercised in tests | Missing launcher surfaces as an error after the URL is printed; headless Linux needs `xdg-open` |
 | R8 | Stats semantics | Merge commits contribute their merge diff; git approxidate ignores far-future dates (tests use 2030) | Churn can look inflated; range filters with extreme dates behave oddly — both are git behavior |
 | R9 | Public API | Stats JSON field names, tool `Options` structs, sentinels and the 15-method `gitx.Runner` are API (ADR 0002) | Renames/field changes are breaking; adding a Runner method forces all fakes/consumers to update |
@@ -81,7 +81,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 |----|-----------|-------|
 | F20 | `gitx.Repository` abstraction | Higher-level type over the runner (architecture open question) |
 | F21 | Shared fake `Runner` | Test helper to cut the 15-method boilerplate (R19) |
-| F22 | Config parser completeness | Includes, `pushurl`, repeated URLs, quoted values (R5) |
+| F22 | Config parser completeness | `include`/`includeIf` resolution remains; `pushurl`, repeated URLs and quoted values are done (R5) |
 | F23 | `git purge --json` | **Done 2026-12-04:** plan on dry-run, report with `--yes`; slices never `null` |
 | F24 | Case-sensitive protection option | For Linux users who want `DEV` treated separately (R15) |
 | F25 | Broader tool backlog | Catalog Phase 6 groups: cheap (`delete-gone-branches`, `show-merged-branches`, `brv`, `root`, `info`, `count`, `authors`, `sync`), moderate (`merge-into`, `squash`, `rename-branch`, `coauthor`, `wip`), host APIs, external-tool rewrites |

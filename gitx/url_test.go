@@ -20,6 +20,9 @@ func TestNormalizeRemoteURL(t *testing.T) {
 		{"ssh without suffix", "git@github.com:guionardo/repo", "https://github.com/guionardo/repo"},
 		{"azure ssh", "git@ssh.dev.azure.com:v3/CUSTOMER-SA/CUSTOMER-NS/ms-credit-api", "https://dev.azure.com/CUSTOMER-SA/CUSTOMER-NS/_git/ms-credit-api"},
 		{"azure https with user", "https://CUSTOMER-SA@dev.azure.com/CUSTOMER-SA/CUSTOMER-NS/_git/metric-api", "https://dev.azure.com/CUSTOMER-SA/CUSTOMER-NS/_git/metric-api"},
+		{"azure ssh scheme", "ssh://git@ssh.dev.azure.com/v3/CUSTOMER-SA/CUSTOMER-NS/ms-credit-api", "https://dev.azure.com/CUSTOMER-SA/CUSTOMER-NS/_git/ms-credit-api"},
+		{"http remote", "http://example.com/team/repo.git", "http://example.com/team/repo"},
+		{"scp without user", "github.com:guionardo/git-tools.git", "https://github.com/guionardo/git-tools"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
