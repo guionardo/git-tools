@@ -35,6 +35,7 @@ Full inventory of commands, flags and reusable primitives: [`docs/catalog.md`](d
 - Table-driven tests with fake `Runner`s; `t.TempDir()` for filesystem fixtures; assertions via `testify/require` (test-only dependency, ADR 0013). Mocking stays hand-written.
 - Tests that need a real repository must build a temp repo or skip in CI (gs-dev skips when a `GITHUB*` env var exists); never assert against this checkout's own git metadata.
 - Commit messages: Conventional Commits (`type(scope): subject`, e.g. `feat(gitx): add runner`), enforced by `.githooks/commit-msg`; `make hooks` also installs `.gitmessage` as the commit template. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
+- `CHANGELOG.md` follows Keep a Changelog: add user-facing changes under `## [Unreleased]` and move them into a dated section when tagging.
 - Before committing: `make fix` (modernize → lint autofix → format), then `make check` (format diff → lint → `go test ./... -count=1`). `make hooks` installs `.githooks/pre-commit`, which runs the same gate when staged files include Go code. Config lives in `.golangci.yaml` (gofmt + goimports, defect-focused linters, `modernize`).
 - `make build` writes commands to `bin/` with `-X main.version` set from the tag at HEAD, falling back to `dev`; override with `make build VERSION=v1.2.3`. Releases inject the release tag the same way.
 - Release builds: GoReleaser, `CGO_ENABLED=0`, linux/darwin/windows × amd64/arm64, binaries named `git-<command>`; install targets are per-user directories on `PATH` (ADR 0009).
