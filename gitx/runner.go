@@ -74,6 +74,9 @@ func NewRunner(dir string, options ...Option) (Runner, error) {
 	for _, option := range options {
 		option(r)
 	}
+	if err := r.checkGitVersion(); err != nil {
+		return nil, err
+	}
 	return r, nil
 }
 

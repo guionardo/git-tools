@@ -128,7 +128,7 @@ A "force" flag never bypasses protection or merge checks. If a tool cannot delet
 - No CLI framework (`cobra`, `urfave/cli`), no color library, no config framework for the current command surface. `flag` plus a small dispatcher is enough; revisit only when the tree outgrows it.
 - A dependency is acceptable when reimplementing it would be large, security-sensitive, or unmaintainable. Say so in the PR/ADR.
 - Host-API tools (`pr`, `fork`, `browse`, …) use `net/http` with an injectable client. Credentials come from the environment/tooling, never from this library.
-- Runtime requirement is `.git` tooling and the `git` binary on `PATH`; nothing else.
+- Runtime requirement is the `git` binary (>= 2.31, enforced by `gitx.NewRunner`) on `PATH`; nothing else.
 
 ## Testing strategy
 

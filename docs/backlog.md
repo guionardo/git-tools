@@ -9,7 +9,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | ID | Area | Limitation | Impact / mitigation |
 |----|------|------------|---------------------|
 | R1 | CI | **Resolved 2026-12-04:** workflow green on ubuntu, macOS and Windows (run 47343038199) | Actions run on Node 24; golangci-lint is installed once through the action cache; Windows checkout is LF via `.gitattributes` |
-| R2 | Git version | `GitPath` uses `rev-parse --path-format=absolute` (git ≥ 2.31); tests use `git init -b` (≥ 2.28) | Old git fails with a git error, not a friendly message; add a version check (F17) |
+| R2 | Git version | **Resolved 2026-12-04:** `gitx.NewRunner` rejects git older than 2.31 with `ErrGitTooOld` | The floor comes from `--path-format=absolute`; covered by shimmed old/new git versions on Unix |
 | R3 | `git purge` | Deletion failures are classified from git's stderr text | New git wording degrades to `ErrDeleteFailed`; safe (never force-deletes), but the reason is less precise |
 | R4 | `git purge` | Preflight detects merge/rebase/cherry-pick/revert by marker files only | Bisect/sequencer states are not detected; purge could run mid-operation |
 | R5 | Config parser | Only `[remote]` `url`/`fetch`; ignores `pushurl`, includes, repeated URLs (last wins), quoted values | Exotic configs may resolve the wrong remote; acceptable for standard clones |
@@ -71,7 +71,6 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | F14 | Uninstall/update | Pairs with F13; Windows self-update via rename-to-`.old` |
 | F15 | GoReleaser pipeline | ADR 0009; per-command builds, tar.gz/zip, checksums, tag-triggered workflow |
 | F16 | Signing/notarization | macOS codesign + notarize, Windows signing; removes R13 |
-| F17 | Minimum git version check | `gitx.NewRunner` verifies git ≥ 2.31 and returns an actionable error (R2) |
 | F18 | Multicall binary | One `git-tools` dispatching on `os.Args[0]`; deferred (architecture open question) |
 | F19 | Package managers | Only when ADR 0011 revisit triggers fire (brew tap, scoop, winget, choco, AUR/Nix, nfpm) |
 
