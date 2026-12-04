@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - GitHub releases publish the matching `CHANGELOG.md` section as the release description.
+- `make build` validates `VERSION` (`dev` or `vX.Y.Z[-suffix]`) and `make version` prints the injected version.
 
 ### Fixed
 

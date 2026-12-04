@@ -16,7 +16,14 @@ hooks: ## Install git hooks and the commit message template
 ##@ Quality
 
 build: ## Build commands into bin/ with the version injected
+	@case "$(VERSION)" in \
+		dev|v[0-9]*.[0-9]*.[0-9]*) ;; \
+		*) echo "invalid VERSION '$(VERSION)': expected dev or vX.Y.Z[-suffix]" >&2; exit 1 ;; \
+	esac
 	@go build -trimpath -ldflags "$(LDFLAGS)" -o bin/ ./cmd/...
+
+version: ## Print the version that builds would inject
+	@echo $(VERSION)
 
 fmt: ## Format code and group imports (gofmt + goimports)
 	@golangci-lint fmt ./...

@@ -233,15 +233,15 @@ func TestCommandOpenerPassesURL(t *testing.T) {
 
 	require.NoError(t, commandOpener("fake-open")("https://example.com/x"))
 
+	const expected = "https://example.com/x"
 	deadline := time.Now().Add(2 * time.Second)
 	for {
 		recorded, err := os.ReadFile(record)
-		if err == nil {
-			require.Equal(t, "https://example.com/x", string(recorded))
+		if err == nil && string(recorded) == expected {
 			return
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("opener did not record the URL: %v", err)
+			t.Fatalf("opener recorded %q (err %v), want %q", recorded, err, expected)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

@@ -16,9 +16,9 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R6 | URL normalization | **Resolved 2026-12-04:** handles `ssh://…dev.azure.com`, `http://` remotes and scp-like URLs without a user | Covered by table tests alongside the existing HTTPS/SSH/Azure cases |
 | R7 | `--open` | **Mitigated 2026-12-04:** launcher mapping is tested per OS and command execution is covered with a PATH shim on Unix | Real browser launches, macOS `open` and Windows `rundll32` remain untested; headless Linux still needs `xdg-open` |
 | R8 | Stats semantics | **Mitigated 2026-12-04:** `git stats --no-merges` excludes merge commits; far-future dates still follow git approxidate (tests use 2030) | Merge semantics otherwise match `git log --shortstat`; extreme date filters remain git behavior |
-| R9 | Public API | Stats JSON field names, tool `Options` structs, sentinels and the 15-method `gitx.Runner` are API (ADR 0002) | Renames/field changes are breaking; adding a Runner method forces all fakes/consumers to update |
-| R10 | Hooks | Pre-commit requires `golangci-lint` and runs the full test suite; `--no-verify` bypasses | Slower commits as the suite grows; CI is the real gate but is unverified (R1) |
-| R11 | Versioning | `make build` uses the tag at HEAD only, else `dev` | Builds after a tag report `dev` until the next tag; `VERSION=` override is not format-validated |
+| R9 | Public API | **Mitigated 2026-12-04:** scope, pre-1.0 breaking-change rules, interface additions and deprecation documented in ADR 0014 | The policy is social, not tool-enforced; an API diff check can be added later |
+| R10 | Hooks | **Accepted 2026-12-04:** the full suite runs in ~3-4s locally; CI is verified and remains authoritative; `--no-verify` exists for emergencies | Revisit if `go test ./...` exceeds ~30s on a typical machine |
+| R11 | Versioning | **Resolved 2026-12-04:** `VERSION` is validated (`dev` or `vX.Y.Z[-suffix]`) and `make version` prints it | Builds between tags intentionally report `dev`; releases inject the tag |
 | R12 | Distribution | **Resolved 2026-12-04:** GoReleaser config, release workflow and `git tools install/list/uninstall/update` | `v0.0.4` published; default installer path verified against the GitHub release |
 | R13 | Signing | macOS/Windows binaries are unsigned | Gatekeeper/SmartScreen warnings once releases exist (ADR 0009) |
 | R14 | Package managers | None in v1 (ADR 0011) | Users behind blocked-GitHub proxies have no channel; installer must honor proxy env vars |
@@ -91,7 +91,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 - **D1**: Introduce `gitx.Repository` or keep the runner primitive-only?
 - **D2**: One binary per tool or a multicall dispatcher?
 - **D3**: Keep git-extras command names verbatim or prefer shorter names for the implemented subset?
-- **D4**: Version the stats JSON schema (or freeze it under SemVer of the module)?
+- **D4**: ~~Version the stats JSON schema?~~ Resolved by ADR 0014: field names are API; additive fields allowed, renames/removals are breaking.
 - **D5**: Should built-in protections be overridable (e.g. `--no-protect-defaults`)?
 - **D6**: ~~Installer upgrade semantics for the running `git-tools` binary on Windows.~~ Resolved: rename the running executable to `.old`, install, clean up next run.
 - **D7**: Dependency policy if a future tool needs a non-stdlib runtime parser (keep stdlib-only unless justified by ADR).
