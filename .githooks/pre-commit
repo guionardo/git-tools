@@ -1,0 +1,20 @@
+#!/bin/sh
+# Quality gate for staged Go changes. Installed by `make hooks` (core.hooksPath).
+set -eu
+
+[ -f go.mod ] || exit 0
+git diff --cached --name-only --diff-filter=ACM | grep -qE '\.go$' || exit 0
+
+echo "pre-commit: formatting, lint and tests for staged Go files"
+
+if ! golangci-lint fmt --diff ./...; then
+	echo "pre-commit: formatting differs. Run 'make fix' and stage the result." >&2
+	exit 1
+fi
+
+if ! golangci-lint run ./...; then
+	echo "pre-commit: lint failed. Run 'make fix' or fix manually." >&2
+	exit 1
+fi
+
+go test ./... -count=1
