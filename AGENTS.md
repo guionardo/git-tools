@@ -4,7 +4,7 @@ Opinionated git tooling for developers: a reusable library plus CLI commands tha
 
 ## Current state
 
-- Phase 1 (bootstrap) done locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, CI matrix. Phase 2 complete: `gitx` covers the runner, discovery, config/remotes, URL normalization and commit statistics. Next: use-case notes for the first tools.
+- Phase 1 (bootstrap) done locally: module `github.com/guionardo/git-tools` (`go 1.27`, `toolchain go1.27.4`), Makefile, git hooks, CI matrix. Phase 2 complete (`gitx`). Phase 4 started: `git url` is implemented in `tools/url` + `cmd/git-url`; stats/summary and purge still need approved use-case notes.
 - Runtime code is stdlib-only; `testify/require` is the single dependency and is test-only (ADR 0013). Keep `go.sum` committed.
 - Update this file once real tools and commands exist.
 
