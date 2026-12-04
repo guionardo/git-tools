@@ -1,0 +1,65 @@
+version: 2
+
+project_name: git-tools
+
+builds:
+  - id: git-url
+    main: ./cmd/git-url
+    binary: git-url
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+  - id: git-stats
+    main: ./cmd/git-stats
+    binary: git-stats
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+  - id: git-purge
+    main: ./cmd/git-purge
+    binary: git-purge
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+  - id: git-tools
+    main: ./cmd/git-tools
+    binary: git-tools
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version=v{{ .Version }}
+
+archives:
+  - id: git-tools
+    ids: [git-url, git-stats, git-purge, git-tools]
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  disable: true
+
+release:
+  github:
+    owner: guionardo
+    name: git-tools
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-dev"

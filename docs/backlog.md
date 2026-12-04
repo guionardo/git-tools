@@ -19,7 +19,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R9 | Public API | Stats JSON field names, tool `Options` structs, sentinels and the 15-method `gitx.Runner` are API (ADR 0002) | Renames/field changes are breaking; adding a Runner method forces all fakes/consumers to update |
 | R10 | Hooks | Pre-commit requires `golangci-lint` and runs the full test suite; `--no-verify` bypasses | Slower commits as the suite grows; CI is the real gate but is unverified (R1) |
 | R11 | Versioning | `make build` uses the tag at HEAD only, else `dev` | Builds after a tag report `dev` until the next tag; `VERSION=` override is not format-validated |
-| R12 | Distribution | No `.goreleaser.yaml`, no `git tools install`, no binaries published | Users must build from source; no PATH setup; no upgrades |
+| R12 | Distribution | **Resolved 2026-12-04:** GoReleaser config, release workflow and `git tools install/list/uninstall/update` | Snapshot build verified locally; the first tagged release is still unverified (R21) |
 | R13 | Signing | macOS/Windows binaries are unsigned | Gatekeeper/SmartScreen warnings once releases exist (ADR 0009) |
 | R14 | Package managers | None in v1 (ADR 0011) | Users behind blocked-GitHub proxies have no channel; installer must honor proxy env vars |
 | R15 | `git purge` protections | Built-ins (`main`, `master`, `dev`, `develop`) cannot be unprotected; matching is case-insensitive | A merged branch literally named `dev` can never be purged; on Linux refs are case-sensitive but protection is not |
@@ -28,6 +28,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R18 | Performance | Purge deletes sequentially; stats parses the full log in memory | Fine for normal repositories; large histories/repos have no streaming/parallel path |
 | R19 | Test seam | Tool tests use real repositories; only `tools/purge` has a full fake `Runner` | Adding fake-runner unit tests to other tools requires a 15-method fake each time (F15) |
 | R20 | Internal helpers | `internal/pathutil` and `internal/gittest` have no dedicated tests | Gittest is exercised indirectly by every integration test; pathutil by tool tests |
+| R21 | Release | The release workflow has not run on a real tag; only a local GoReleaser snapshot was validated | Installer defaults to the hardcoded repo owner/name and asset naming; the first `v*` tag exercises download and publish end to end |
 
 ## Future feature candidates
 
@@ -67,9 +68,9 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 
 | ID | Candidate | Notes |
 |----|-----------|-------|
-| F13 | `git tools install` + `list` | ADR 0010; checksummed downloads, `--from`, `--dir`, `--dry-run`, PATH guidance |
-| F14 | Uninstall/update | Pairs with F13; Windows self-update via rename-to-`.old` |
-| F15 | GoReleaser pipeline | ADR 0009; per-command builds, tar.gz/zip, checksums, tag-triggered workflow |
+| F13 | `git tools install` + `list` | **Done 2026-12-04:** `tools/install` + `cmd/git-tools`, checksummed downloads, `--from`, `--dir`, `--dry-run`, PATH guidance |
+| F14 | Uninstall/update | **Done 2026-12-04:** `uninstall` and `update` (latest) ship with F13; running binary replaced via rename-to-`.old` |
+| F15 | GoReleaser pipeline | **Done 2026-12-04:** per-command builds, tar.gz/zip, checksums, tag-triggered workflow; snapshot verified locally |
 | F16 | Signing/notarization | macOS codesign + notarize, Windows signing; removes R13 |
 | F18 | Multicall binary | One `git-tools` dispatching on `os.Args[0]`; deferred (architecture open question) |
 | F19 | Package managers | Only when ADR 0011 revisit triggers fire (brew tap, scoop, winget, choco, AUR/Nix, nfpm) |
@@ -92,5 +93,5 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 - **D3**: Keep git-extras command names verbatim or prefer shorter names for the implemented subset?
 - **D4**: Version the stats JSON schema (or freeze it under SemVer of the module)?
 - **D5**: Should built-in protections be overridable (e.g. `--no-protect-defaults`)?
-- **D6**: Installer upgrade semantics for the running `git-tools` binary on Windows.
+- **D6**: ~~Installer upgrade semantics for the running `git-tools` binary on Windows.~~ Resolved: rename the running executable to `.old`, install, clean up next run.
 - **D7**: Dependency policy if a future tool needs a non-stdlib runtime parser (keep stdlib-only unless justified by ADR).

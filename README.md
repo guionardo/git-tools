@@ -27,4 +27,9 @@ Requires Go 1.27.x and golangci-lint v2.
 
 ## Install
 
-Planned: `git tools install`. Releases will ship `git-<command>` binaries for macOS, Linux and Windows (see ADR 0009–0011).
+```sh
+go install github.com/guionardo/git-tools/cmd/git-tools@latest
+git tools install
+```
+
+`git tools install` downloads the release archive for your OS/arch, verifies its checksum and installs `git-url`, `git-stats`, `git-purge` and `git-tools` into a per-user bin directory. Use `--dry-run`, `--from` or `--dir` as needed, then `git tools list`, `git tools update` or `git tools uninstall`. Releases ship macOS, Linux and Windows binaries for amd64 and arm64 (ADR 0009–0011).

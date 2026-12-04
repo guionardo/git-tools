@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-04
+
+### Added
+
+- `git tools` command group: `install`, `update`, `uninstall` and `list`, with checksum-verified downloads, `--from` offline installs, `--dir` and `--dry-run`.
+- Release pipeline: GoReleaser builds one archive per OS/arch containing every `git-*` binary, with checksums, published from `v*` tags.
+
 ## [0.0.3] - 2026-12-04
 
 ### Fixed
@@ -43,7 +50,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Quality gates: Makefile targets, golangci-lint configuration, pre-commit and commit-msg hooks, CI matrix on Linux, macOS and Windows.
 - `testify/require` adopted for test assertions (test-only dependency).
 
-[Unreleased]: https://github.com/guionardo/git-tools/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/guionardo/git-tools/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/guionardo/git-tools/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/guionardo/git-tools/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/guionardo/git-tools/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/guionardo/git-tools/releases/tag/v0.0.1

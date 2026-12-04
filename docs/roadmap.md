@@ -10,7 +10,7 @@ Phase 1 bootstrap exists locally: module `github.com/guionardo/git-tools` (`go 1
 
 Phase 2 complete: `gitx` implements the runner, repository discovery (`Root`, `GitPath`), `.git/config` parsing, remote URL normalization and commit statistics (`Log`, `ReadStats`, `ParseStats`, `Summarize`), all covered by integration and parser tests.
 
-Phase 4 complete: `git url`, `git stats` and `git purge` are implemented. Next: Phase 5 (release pipeline and `git tools install`) or backlog tools from Phase 6.
+Phase 5 complete: GoReleaser builds per-command archives with checksums, the `v*` release workflow is in place, and `git tools install/update/uninstall/list` implement the installer (ADR 0010). Next: the first tagged release, then backlog tools from Phase 6.
 
 `make check` is the gate: `golangci-lint fmt --diff` → `golangci-lint run` → `go test ./... -count=1`.
 
