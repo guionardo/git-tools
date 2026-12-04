@@ -13,7 +13,7 @@ func (r *execRunner) Root(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("git rev-parse --show-toplevel: %w: %s", err, strings.TrimSpace(string(stderr)))
 	}
-	return strings.TrimSpace(string(stdout)), nil
+	return filepath.FromSlash(strings.TrimSpace(string(stdout))), nil
 }
 
 // GitPath resolves name to an absolute path inside the repository's git dir.
@@ -22,7 +22,7 @@ func (r *execRunner) GitPath(ctx context.Context, name string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("git rev-parse --git-path %s: %w: %s", name, err, strings.TrimSpace(string(stderr)))
 	}
-	path := strings.TrimSpace(string(stdout))
+	path := filepath.FromSlash(strings.TrimSpace(string(stdout)))
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(r.dir, path)
 	}
