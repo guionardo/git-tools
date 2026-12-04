@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub releases publish the matching `CHANGELOG.md` section as the release description.
+
 ## [0.0.4] - 2026-12-04
 
 ### Added
