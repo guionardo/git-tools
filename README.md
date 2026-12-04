@@ -15,6 +15,7 @@ Early stage: the repository currently contains the `gitx` plumbing and the first
 
 ```sh
 make hooks   # install git hooks (commit-msg + pre-commit) and the commit template
+make build   # build commands into bin/ (version from HEAD tag, "dev" if untagged)
 make fix     # modernize, lint autofix, format
 make check   # format diff, lint, tests
 ```

@@ -1,6 +1,9 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
+VERSION ?= $(shell git describe --tags --exact-match 2>/dev/null || echo dev)
+LDFLAGS := -X main.version=$(VERSION)
+
 ##@ Setup
 
 help: ## Display this help
@@ -12,8 +15,8 @@ hooks: ## Install git hooks and the commit message template
 
 ##@ Quality
 
-build: ## Build all packages
-	@go build ./...
+build: ## Build commands into bin/ with the version injected
+	@go build -trimpath -ldflags "$(LDFLAGS)" -o bin/ ./cmd/...
 
 fmt: ## Format code and group imports (gofmt + goimports)
 	@golangci-lint fmt ./...
