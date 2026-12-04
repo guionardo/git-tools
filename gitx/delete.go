@@ -34,7 +34,7 @@ func classifyDelete(err error, stderr []byte) error {
 		return fmt.Errorf("%w: %s", ErrNotMerged, message)
 	case strings.Contains(lower, "checked out"), strings.Contains(lower, "used by worktree"):
 		return fmt.Errorf("%w: %s", ErrCheckedOut, message)
-	case strings.Contains(lower, "unable to create") || strings.Contains(lower, ".lock"):
+	case strings.Contains(lower, "unable to create") || strings.Contains(lower, ".lock") || strings.Contains(lower, "cannot lock ref"):
 		return fmt.Errorf("%w: %s", ErrLocked, message)
 	default:
 		return fmt.Errorf("%w: %s", ErrDeleteFailed, message)

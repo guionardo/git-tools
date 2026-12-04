@@ -10,12 +10,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - GitHub releases publish the matching `CHANGELOG.md` section as the release description.
 
+### Fixed
+
+- `git purge` refuses to run during bisect and multi-commit sequencer states, in addition to merges, rebases, cherry-picks and reverts.
+- Deletion errors reported as `cannot lock ref` are classified as `ErrLocked`.
+
 ## [0.0.4] - 2026-12-04
 
 ### Added
 
 - `git tools` command group: `install`, `update`, `uninstall` and `list`, with checksum-verified downloads, `--from` offline installs, `--dir` and `--dry-run`.
 - Release pipeline: GoReleaser builds one archive per OS/arch containing every `git-*` binary, with checksums, published from `v*` tags.
+- `git purge --json`: emits the plan on `--dry-run` or the execution report with `--yes`, for CI consumers.
 
 ## [0.0.3] - 2026-12-04
 

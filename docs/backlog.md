@@ -10,8 +10,8 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 |----|------|------------|---------------------|
 | R1 | CI | **Resolved 2026-12-04:** workflow green on ubuntu, macOS and Windows (run 47343038199) | Actions run on Node 24; golangci-lint is installed once through the action cache; Windows checkout is LF via `.gitattributes` |
 | R2 | Git version | **Resolved 2026-12-04:** `gitx.NewRunner` rejects git older than 2.31 with `ErrGitTooOld` | The floor comes from `--path-format=absolute`; covered by shimmed old/new git versions on Unix |
-| R3 | `git purge` | Deletion failures are classified from git's stderr text | New git wording degrades to `ErrDeleteFailed`; safe (never force-deletes), but the reason is less precise |
-| R4 | `git purge` | Preflight detects merge/rebase/cherry-pick/revert by marker files only | Bisect/sequencer states are not detected; purge could run mid-operation |
+| R3 | `git purge` | **Mitigated 2026-12-04:** stderr classification covers not-merged, checked-out, used-by-worktree, `.lock`, unable-to-create and `cannot lock ref` | Unknown future wordings degrade to `ErrDeleteFailed`; still safe because there is no force path |
+| R4 | `git purge` | **Resolved 2026-12-04:** marker detection now includes `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`, `BISECT_LOG`, `rebase-merge`, `rebase-apply` and `sequencer` | Covered by integration/unit tests; other exotic git states remain undetected |
 | R5 | Config parser | Only `[remote]` `url`/`fetch`; ignores `pushurl`, includes, repeated URLs (last wins), quoted values | Exotic configs may resolve the wrong remote; acceptable for standard clones |
 | R6 | URL normalization | `ssh://…dev.azure.com` is not rewritten to the web URL (shortcut comment in `gitx/url.go`); http is rejected | Rare form returns a wrong/unsupported URL; explicit parser when a user hits it |
 | R7 | `--open` | Real launchers (`open`, `xdg-open`, `rundll32`) are never exercised in tests | Missing launcher surfaces as an error after the URL is printed; headless Linux needs `xdg-open` |
@@ -23,7 +23,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | R13 | Signing | macOS/Windows binaries are unsigned | Gatekeeper/SmartScreen warnings once releases exist (ADR 0009) |
 | R14 | Package managers | None in v1 (ADR 0011) | Users behind blocked-GitHub proxies have no channel; installer must honor proxy env vars |
 | R15 | `git purge` protections | Built-ins (`main`, `master`, `dev`, `develop`) cannot be unprotected; matching is case-insensitive | A merged branch literally named `dev` can never be purged; on Linux refs are case-sensitive but protection is not |
-| R16 | `git purge` output | Human-only plan/report, no JSON | CI callers must parse text or use exit codes; add JSON later (F8) |
+| R16 | `git purge` output | **Resolved 2026-12-04:** `git purge --json` emits the plan or report | `--json` requires `--yes` unless `--dry-run` |
 | R17 | Stats identity | Per-author aggregation is keyed by email | Same email with different names merges rows; the display name comes from the first commit seen |
 | R18 | Performance | Purge deletes sequentially; stats parses the full log in memory | Fine for normal repositories; large histories/repos have no streaming/parallel path |
 | R19 | Test seam | Tool tests use real repositories; only `tools/purge` has a full fake `Runner` | Adding fake-runner unit tests to other tools requires a 15-method fake each time (F15) |
@@ -82,7 +82,7 @@ Source: tool notes (`docs/tools/*.md`), ADRs, and implementation reviews.
 | F20 | `gitx.Repository` abstraction | Higher-level type over the runner (architecture open question) |
 | F21 | Shared fake `Runner` | Test helper to cut the 15-method boilerplate (R19) |
 | F22 | Config parser completeness | Includes, `pushurl`, repeated URLs, quoted values (R5) |
-| F23 | `git purge --json` | Machine-readable plan/report for CI (R16) |
+| F23 | `git purge --json` | **Done 2026-12-04:** plan on dry-run, report with `--yes`; slices never `null` |
 | F24 | Case-sensitive protection option | For Linux users who want `DEV` treated separately (R15) |
 | F25 | Broader tool backlog | Catalog Phase 6 groups: cheap (`delete-gone-branches`, `show-merged-branches`, `brv`, `root`, `info`, `count`, `authors`, `sync`), moderate (`merge-into`, `squash`, `rename-branch`, `coauthor`, `wip`), host APIs, external-tool rewrites |
 

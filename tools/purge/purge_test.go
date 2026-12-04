@@ -2,6 +2,7 @@ package purge
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"testing"
 
@@ -212,4 +213,11 @@ func TestExecuteReportsPartialFailure(t *testing.T) {
 	require.Equal(t, []Branch{{FullRef: "refs/heads/good", Short: "good"}}, report.Deleted)
 	require.Len(t, report.Failed, 1)
 	require.ErrorIs(t, report.Failed[0].Err, gitx.ErrLocked)
+}
+
+func TestFailureJSON(t *testing.T) {
+	data, err := json.Marshal(Failure{Branch: Branch{FullRef: "refs/heads/x", Short: "x"}, Err: gitx.ErrLocked})
+	require.NoError(t, err)
+	require.Contains(t, string(data), `"error":"branch lock contention"`)
+	require.Contains(t, string(data), `"short":"x"`)
 }

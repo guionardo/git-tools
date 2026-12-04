@@ -23,6 +23,7 @@ git purge [flags]
       --protect <patterns>  repeatable, comma-separated names/globs to keep
       --dry-run             print the plan, mutate nothing
       --yes                 confirm without prompting (required when stdin is not a TTY)
+      --json                emit JSON instead of the human plan/report
       --verbose             echo every git invocation and exit status
   -h, --help                usage
       --version             build version
@@ -32,7 +33,7 @@ No positional arguments. The source tool's inert `--force` flag is **not** carri
 
 ## Behavior
 
-1. **Preflight** (`gitx`): refuse bare repositories, require a work tree, refuse when a merge/rebase/cherry-pick/revert is in progress. Detached or unborn HEAD requires an explicit `--target`. Invalid `--protect` globs fail here.
+1. **Preflight** (`gitx`): refuse bare repositories, require a work tree, refuse when a merge, rebase, cherry-pick, revert, bisect or multi-commit sequencer is in progress. Detached or unborn HEAD requires an explicit `--target`. Invalid `--protect` globs fail here.
 2. **Resolve target**:
    - explicit `--target` → `ResolveRef` (must resolve to a commit);
    - otherwise `DefaultBranch` → `refs/remotes/origin/<branch>` when it exists;
@@ -50,6 +51,12 @@ No positional arguments. The source tool's inert `--force` flag is **not** carri
 7. **Confirm**: `--yes` skips the prompt. Otherwise a TTY prompt (`Delete N branches? [y/N]`); a non-TTY without `--yes` fails as a usage error, and an explicit "no" aborts without erroring the summary.
 8. **Execute** sequentially with `git branch -d -- <name>` (never `-D`); a failure does not stop the remaining deletions. Deletion errors are classified by `gitx` (`ErrNotMerged`, `ErrCheckedOut`, `ErrLocked`, `ErrDeleteFailed`).
 9. **Report**: counts and names of deleted, failed and skipped branches.
+
+### JSON mode
+
+- `--dry-run --json` prints the `Plan` object and exits `0`; no prompt, no mutation.
+- `--json` without `--dry-run` prints the `Report` object (plan, deleted, failed) and **requires `--yes`**: prompting would corrupt the JSON stream, so the command fails with `--json requires --yes unless --dry-run`.
+- Failed deletions serialize as `{"branch": ..., "error": "<message>"}`; slices are always `[]`, never `null`.
 
 ### Exit codes
 
@@ -78,6 +85,17 @@ Failed: 1
 
 Dry run prefixes the plan with `Dry run — no changes will be made.` and ends with `Operations previewed above; no repository mutation performed.` `tabwriter` alignment, no color.
 
+JSON example (dry run):
+
+```json
+{
+  "target": "refs/heads/main",
+  "toDelete": [{"fullRef": "refs/heads/feature/a", "short": "feature/a"}],
+  "skipped": [{"branch": {"fullRef": "refs/heads/main", "short": "main"}, "reason": "current-branch"}],
+  "protected": ["dev", "develop", "main", "master"]
+}
+```
+
 ## Library API
 
 ```go
@@ -90,6 +108,7 @@ type Options struct {
     DryRun   bool
     Yes      bool
     Verbose  bool
+    JSON     bool
     Runner   gitx.Runner
     Out      io.Writer
     In       io.Reader
@@ -99,20 +118,20 @@ type Options struct {
 }
 
 type Branch struct {
-    FullRef string
-    Short   string
+    FullRef string `json:"fullRef"`
+    Short   string `json:"short"`
 }
 
 type Plan struct {
-    Target    string
-    ToDelete  []Branch
-    Skipped   []Skipped
-    Protected []string
+    Target    string    `json:"target"`
+    ToDelete  []Branch  `json:"toDelete"`
+    Skipped   []Skipped `json:"skipped"`
+    Protected []string  `json:"protected"`
 }
 
 type Skipped struct {
-    Branch Branch
-    Reason string // current-branch | checked-out-in-worktree | protected
+    Branch Branch `json:"branch"`
+    Reason string `json:"reason"` // current-branch | checked-out-in-worktree | protected
 }
 
 type Failure struct {
@@ -121,9 +140,9 @@ type Failure struct {
 }
 
 type Report struct {
-    Plan    Plan
-    Deleted []Branch
-    Failed  []Failure
+    Plan    Plan      `json:"plan"`
+    Deleted []Branch  `json:"deleted"`
+    Failed  []Failure `json:"failed"`
 }
 
 // BuildPlan runs preflight, resolves the target and classifies branches.
@@ -144,8 +163,9 @@ func Run(ctx context.Context, opts Options) (Report, error)
 - **Detached HEAD:** allowed only with `--target`.
 - **Unborn HEAD:** allowed only with `--target`.
 - **Bare repository:** refused before enumeration.
-- **Merge/rebase in progress:** refused; the user must finish or abort first.
-- **No merged branches:** prints the plan, "Nothing to delete.", exit `0`.
+- **Operation in progress:** merge, rebase, cherry-pick, revert, bisect or sequencer state is refused; the user must finish or abort first.
+- **No merged branches:** prints the plan, "Nothing to delete.", exit `0`; JSON mode emits a report with empty slices.
+- **JSON without `--yes`:** fails with `--json requires --yes unless --dry-run`, exit `1`.
 - **Worktree branch:** skipped and reported, even if the current checkout differs.
 - **Case differences:** protection matching is case-insensitive, matching the source.
 - **Windows:** same behavior; the binary ships as `git-purge.exe`.
@@ -160,5 +180,5 @@ func Run(ctx context.Context, opts Options) (Report, error)
 ## Test plan
 
 - Unit: target resolution (explicit, origin/HEAD, local fallback, none), protection classification (current, worktree, built-ins, globs, case), plan immutability.
-- Integration (temp repositories): merged/unmerged branches, worktree protection, detached/unborn HEAD with and without `--target`, bare repo refusal, merge-in-progress refusal, dry-run leaves branches intact, `--yes` deletion, partial failure exit `2` (e.g. a branch locked by checkout), confirmation abort, nothing-to-delete.
+- Integration (temp repositories): merged/unmerged branches, worktree protection, detached/unborn HEAD with and without `--target`, bare repo refusal, merge-in-progress refusal, dry-run leaves branches intact, `--yes` deletion, partial failure exit `2` (e.g. a branch locked by checkout), confirmation abort, nothing-to-delete, JSON plan/report decoding and the `--yes` requirement.
 - CLI: help/version, positional rejection, exit codes, `--verbose` output echoes git commands.

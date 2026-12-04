@@ -4,6 +4,7 @@ package purge
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -26,26 +27,27 @@ const (
 var (
 	ErrNotRepository       = errors.New("not a git repository")
 	ErrBareRepository      = errors.New("bare repository is not supported")
-	ErrOperationInProgress = errors.New("merge/rebase/cherry-pick/revert in progress")
+	ErrOperationInProgress = errors.New("merge/rebase/cherry-pick/revert/bisect/sequencer in progress")
 	ErrTargetRequired      = errors.New("detached or unborn HEAD requires --target")
 	ErrNoDefaultTarget     = errors.New("no default target resolved; pass --target <ref>")
 	ErrInvalidTarget       = errors.New("invalid --target ref")
 	ErrInvalidPattern      = errors.New("invalid protected pattern")
 	ErrAborted             = errors.New("aborted by user")
 	ErrNonInteractive      = errors.New("confirmation required: pass --yes when stdin is not a terminal")
+	ErrJSONRequiresYes     = errors.New("--json requires --yes unless --dry-run")
 	errOutRequired         = errors.New("purge: Out writer is required")
 )
 
 // Branch is a local branch by full ref and short name.
 type Branch struct {
-	FullRef string
-	Short   string
+	FullRef string `json:"fullRef"`
+	Short   string `json:"short"`
 }
 
 // Skipped is a merged branch that protection rules kept.
 type Skipped struct {
-	Branch Branch
-	Reason string
+	Branch Branch `json:"branch"`
+	Reason string `json:"reason"`
 }
 
 // Failure is a branch deletion that git refused.
@@ -54,19 +56,32 @@ type Failure struct {
 	Err    error
 }
 
+// MarshalJSON renders the branch and the error message for --json output.
+func (f Failure) MarshalJSON() ([]byte, error) {
+	type failure struct {
+		Branch Branch `json:"branch"`
+		Error  string `json:"error"`
+	}
+	message := ""
+	if f.Err != nil {
+		message = f.Err.Error()
+	}
+	return json.Marshal(failure{Branch: f.Branch, Error: message})
+}
+
 // Plan is the immutable outcome of BuildPlan.
 type Plan struct {
-	Target    string
-	ToDelete  []Branch
-	Skipped   []Skipped
-	Protected []string
+	Target    string    `json:"target"`
+	ToDelete  []Branch  `json:"toDelete"`
+	Skipped   []Skipped `json:"skipped"`
+	Protected []string  `json:"protected"`
 }
 
 // Report is the outcome of Execute.
 type Report struct {
-	Plan    Plan
-	Deleted []Branch
-	Failed  []Failure
+	Plan    Plan      `json:"plan"`
+	Deleted []Branch  `json:"deleted"`
+	Failed  []Failure `json:"failed"`
 }
 
 // Options configures Run.
@@ -77,6 +92,7 @@ type Options struct {
 	DryRun  bool
 	Yes     bool
 	Verbose bool
+	JSON    bool
 	Runner  gitx.Runner
 	Out     io.Writer
 	In      io.Reader
@@ -130,7 +146,7 @@ func BuildPlan(ctx context.Context, r gitx.Runner, opts Options) (Plan, error) {
 		}
 	}
 
-	plan := Plan{Target: target, Protected: sortedKeys(protected)}
+	plan := Plan{Target: target, ToDelete: []Branch{}, Skipped: []Skipped{}, Protected: sortedKeys(protected)}
 	worktreeSet := make(map[string]bool, len(worktrees))
 	for _, name := range worktrees {
 		worktreeSet[normalize(name)] = true
@@ -153,7 +169,7 @@ func BuildPlan(ctx context.Context, r gitx.Runner, opts Options) (Plan, error) {
 
 // Execute deletes the plan's branches in order with git branch -d.
 func Execute(ctx context.Context, r gitx.Runner, plan Plan) Report {
-	report := Report{Plan: plan}
+	report := Report{Plan: plan, Deleted: []Branch{}, Failed: []Failure{}}
 	for _, branch := range plan.ToDelete {
 		result := r.DeleteBranch(ctx, branch.Short)
 		if result.OK {
@@ -195,16 +211,29 @@ func Run(ctx context.Context, opts Options) (Report, error) {
 	if err != nil {
 		return Report{}, err
 	}
-	if err := writePlan(opts.Out, plan, opts.DryRun); err != nil {
-		return Report{Plan: plan}, err
-	}
 	if opts.DryRun {
-		return Report{Plan: plan}, nil
+		if opts.JSON {
+			return Report{Plan: plan}, writeJSON(opts.Out, plan)
+		}
+		return Report{Plan: plan}, writePlan(opts.Out, plan, true)
 	}
 	if len(plan.ToDelete) == 0 {
-		return Report{Plan: plan}, writeString(opts.Out, "Nothing to delete.\n")
+		report := Report{Plan: plan, Deleted: []Branch{}, Failed: []Failure{}}
+		if opts.JSON {
+			return report, writeJSON(opts.Out, report)
+		}
+		if err := writePlan(opts.Out, plan, false); err != nil {
+			return report, err
+		}
+		return report, writeString(opts.Out, "Nothing to delete.\n")
 	}
 	if !opts.Yes {
+		if opts.JSON {
+			return Report{Plan: plan}, ErrJSONRequiresYes
+		}
+		if err := writePlan(opts.Out, plan, false); err != nil {
+			return Report{Plan: plan}, err
+		}
 		confirmed, confirmErr := opts.confirm(plan)
 		if confirmErr != nil {
 			return Report{Plan: plan}, confirmErr
@@ -212,9 +241,16 @@ func Run(ctx context.Context, opts Options) (Report, error) {
 		if !confirmed {
 			return Report{Plan: plan}, ErrAborted
 		}
+	} else if !opts.JSON {
+		if err := writePlan(opts.Out, plan, false); err != nil {
+			return Report{Plan: plan}, err
+		}
 	}
 
 	report := Execute(ctx, r, plan)
+	if opts.JSON {
+		return report, writeJSON(opts.Out, report)
+	}
 	if err := writeReport(opts.Out, report); err != nil {
 		return report, err
 	}
@@ -370,6 +406,15 @@ func writeReport(w io.Writer, report Report) error {
 		}
 	}
 	return writeString(w, b.String())
+}
+
+func writeJSON(w io.Writer, value any) error {
+	encoder := json.NewEncoder(w)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(value); err != nil {
+		return fmt.Errorf("write output: %w", err)
+	}
+	return nil
 }
 
 func writeString(w io.Writer, s string) error {

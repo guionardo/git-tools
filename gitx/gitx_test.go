@@ -175,6 +175,18 @@ func TestRepositoryState(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, inMerge)
 
+	require.NoError(t, os.Remove(filepath.Join(dir, ".git", "MERGE_HEAD")))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".git", "BISECT_LOG"), []byte("git bisect start\n"), 0o600))
+	inMerge, err = r.IsMergeInProgress(ctx)
+	require.NoError(t, err)
+	require.True(t, inMerge)
+
+	require.NoError(t, os.Remove(filepath.Join(dir, ".git", "BISECT_LOG")))
+	require.NoError(t, os.MkdirAll(filepath.Join(dir, ".git", "sequencer"), 0o750))
+	inMerge, err = r.IsMergeInProgress(ctx)
+	require.NoError(t, err)
+	require.True(t, inMerge)
+
 	bareDir := t.TempDir()
 	gitIn(t, bareDir, "init", "-q", "--bare")
 	bareRunner := newRunner(t, bareDir)
@@ -248,6 +260,7 @@ func TestClassifyDelete(t *testing.T) {
 		{"checked out", "error: cannot delete branch 'x' checked out at '/tmp'", ErrCheckedOut},
 		{"used by worktree", "error: cannot delete branch 'x' used by worktree at '/tmp'", ErrCheckedOut},
 		{"lock", "error: unable to create '/tmp/.git/refs/heads/x.lock'", ErrLocked},
+		{"cannot lock ref", "error: cannot lock ref 'refs/heads/x': is at 1234 but expected 5678", ErrLocked},
 		{"other", "error: something else", ErrDeleteFailed},
 	}
 	for _, tt := range tests {

@@ -85,7 +85,7 @@ func (r *execRunner) IsMergeInProgress(ctx context.Context) (bool, error) {
 	if !filepath.IsAbs(dirPath) {
 		dirPath = filepath.Join(r.dir, dirPath)
 	}
-	for _, name := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"} {
+	for _, name := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "rebase-merge", "rebase-apply", "sequencer"} {
 		_, statErr := os.Stat(filepath.Join(dirPath, name))
 		if statErr == nil {
 			return true, nil

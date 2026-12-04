@@ -29,9 +29,9 @@ func (s *stringList) Set(value string) error {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	var (
-		dir, target                       string
-		protect                           stringList
-		dryRun, yes, verbose, showVersion bool
+		dir, target                               string
+		protect                                   stringList
+		dryRun, yes, verbose, asJSON, showVersion bool
 	)
 	fs := flag.NewFlagSet("git purge", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -42,6 +42,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.BoolVar(&dryRun, "dry-run", false, "print the plan, mutate nothing")
 	fs.BoolVar(&yes, "yes", false, "confirm without prompting")
 	fs.BoolVar(&verbose, "verbose", false, "echo every git invocation")
+	fs.BoolVar(&asJSON, "json", false, "emit JSON instead of the human plan/report")
 	fs.BoolVar(&showVersion, "version", false, "print build version and exit")
 	fs.Usage = func() {
 		_, _ = fmt.Fprintln(stderr, "Usage: git purge [flags]")
@@ -70,6 +71,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		DryRun:  dryRun,
 		Yes:     yes,
 		Verbose: verbose,
+		JSON:    asJSON,
 		Out:     stdout,
 		In:      os.Stdin,
 		Log:     stderr,

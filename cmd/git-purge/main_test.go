@@ -106,3 +106,25 @@ func TestRunHelp(t *testing.T) {
 	require.Zero(t, code)
 	require.True(t, strings.Contains(stderr.String(), "Usage: git purge"))
 }
+
+func TestRunJSONDryRun(t *testing.T) {
+	dir := testRepo(t)
+	gittest.Run(t, dir, "branch", "merged")
+	var stdout, stderr bytes.Buffer
+
+	code := run([]string{"-d", dir, "--dry-run", "--json"}, &stdout, &stderr)
+
+	require.Zero(t, code, stderr.String())
+	require.True(t, strings.HasPrefix(strings.TrimSpace(stdout.String()), "{"))
+}
+
+func TestRunJSONRequiresYes(t *testing.T) {
+	dir := testRepo(t)
+	gittest.Run(t, dir, "branch", "merged")
+	var stdout, stderr bytes.Buffer
+
+	code := run([]string{"-d", dir, "--json"}, &stdout, &stderr)
+
+	require.Equal(t, 1, code)
+	require.Contains(t, stderr.String(), "requires --yes")
+}

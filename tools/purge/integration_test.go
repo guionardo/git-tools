@@ -3,6 +3,7 @@ package purge
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -200,4 +201,62 @@ func TestIntegrationNothingToDelete(t *testing.T) {
 func TestRunRequiresOut(t *testing.T) {
 	_, err := Run(context.Background(), Options{Runner: validFake()})
 	require.True(t, errors.Is(err, errOutRequired))
+}
+
+func TestIntegrationJSONPlan(t *testing.T) {
+	dir := testRepo(t)
+	gittest.Run(t, dir, "branch", "merged")
+	var out bytes.Buffer
+
+	_, err := Run(context.Background(), Options{
+		Runner: runnerFor(t, dir),
+		DryRun: true,
+		JSON:   true,
+		Out:    &out,
+		In:     strings.NewReader(""),
+	})
+	require.NoError(t, err)
+	require.True(t, strings.HasPrefix(strings.TrimSpace(out.String()), "{"))
+
+	var plan Plan
+	require.NoError(t, json.Unmarshal(out.Bytes(), &plan))
+	require.Equal(t, "refs/heads/main", plan.Target)
+	require.Len(t, plan.ToDelete, 1)
+	require.Equal(t, "merged", plan.ToDelete[0].Short)
+}
+
+func TestIntegrationJSONReport(t *testing.T) {
+	dir := testRepo(t)
+	gittest.Run(t, dir, "branch", "merged")
+	var out bytes.Buffer
+
+	_, err := Run(context.Background(), Options{
+		Runner: runnerFor(t, dir),
+		Yes:    true,
+		JSON:   true,
+		Out:    &out,
+		In:     strings.NewReader(""),
+	})
+	require.NoError(t, err)
+
+	var report Report
+	require.NoError(t, json.Unmarshal(out.Bytes(), &report))
+	require.Len(t, report.Deleted, 1)
+	require.Empty(t, report.Failed)
+	require.Equal(t, "merged", report.Deleted[0].Short)
+	require.False(t, branchExists(t, dir, "merged"))
+}
+
+func TestIntegrationJSONRequiresYes(t *testing.T) {
+	dir := testRepo(t)
+	gittest.Run(t, dir, "branch", "merged")
+
+	_, err := Run(context.Background(), Options{
+		Runner: runnerFor(t, dir),
+		JSON:   true,
+		Out:    &bytes.Buffer{},
+		In:     strings.NewReader(""),
+	})
+	require.ErrorIs(t, err, ErrJSONRequiresYes)
+	require.True(t, branchExists(t, dir, "merged"))
 }
