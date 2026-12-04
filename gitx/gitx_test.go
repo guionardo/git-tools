@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/guionardo/git-tools/internal/gittest"
 )
 
 func newEmptyRepo(t *testing.T) string {
@@ -35,18 +37,12 @@ func newRepo(t *testing.T) string {
 }
 
 func gitCommand(dir string, env []string, args ...string) *exec.Cmd {
-	cmd := exec.Command("git", args...)
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_SYSTEM="+os.DevNull)
-	cmd.Env = append(cmd.Env, env...)
-	return cmd
+	return gittest.Command(dir, env, args...)
 }
 
 func gitIn(t *testing.T, dir string, args ...string) {
 	t.Helper()
-	if out, err := gitCommand(dir, nil, args...).CombinedOutput(); err != nil {
-		t.Fatalf("git %v: %v\n%s", args, err, out)
-	}
+	gittest.Run(t, dir, args...)
 }
 
 func newRunner(t *testing.T, dir string, opts ...Option) Runner {

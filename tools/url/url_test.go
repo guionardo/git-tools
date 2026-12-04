@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/guionardo/git-tools/gitx"
+	"github.com/guionardo/git-tools/internal/gittest"
 )
 
 func testRepo(t *testing.T, remotes ...[2]string) string {
@@ -30,12 +31,7 @@ func testRepo(t *testing.T, remotes ...[2]string) string {
 
 func gitIn(t *testing.T, dir string, args ...string) {
 	t.Helper()
-	cmd := exec.Command("git", args...)
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_SYSTEM="+os.DevNull)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("git %v: %v\n%s", args, err, out)
-	}
+	gittest.Run(t, dir, args...)
 }
 
 func runnerFor(t *testing.T, dir string) gitx.Runner {

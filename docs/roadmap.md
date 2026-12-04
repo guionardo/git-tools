@@ -10,7 +10,7 @@ Phase 1 bootstrap exists locally: module `github.com/guionardo/git-tools` (`go 1
 
 Phase 2 complete: `gitx` implements the runner, repository discovery (`Root`, `GitPath`), `.git/config` parsing, remote URL normalization and commit statistics (`Log`, `ReadStats`, `ParseStats`, `Summarize`), all covered by integration and parser tests.
 
-Next: `docs/tools/url.md` is approved and implemented. Stats/summary and purge use-case notes are still to be written before those tools are implemented.
+Implemented: `git url` and `git stats`. Next: the purge use-case note before that tool is implemented.
 
 `make check` is the gate: `golangci-lint fmt --diff` → `golangci-lint run` → `go test ./... -count=1`.
 
